@@ -1,0 +1,8 @@
+# TACTYVO — état du projet (1er janvier 2027)
+Éditeur : Sync 30 Numérique. Dépôt Chasmet/TACTYVO, main.
+Packages proposés : Play com.sync30.tactyvo ; APK directe com.sync30.tactyvo.direct. Version initiale 0.1.0 / code 1. SDK cible 36.
+Application originale Java Android : équipes, joueurs, matchs, chronomètre, mi-temps, import vidéo SAF, repères, export MP4 Media3, statistiques, CSV/JSON, 10 langues et RTL. Données locales. Code PlayTrace non copié ; inspiration conceptuelle uniquement (Roberto Valtancoli, dépôt MIT).
+Le canal direct dispose de SkillMajAuto; le canal Play n'installe pas d'APK externe. La mise à jour est validée par package, version et certificat.
+Build CI : APK debug + AAB non signé, uniquement pour validation. Le workflow release nécessite 4 GitHub Secrets : TACTYVO_KEYSTORE_BASE64, TACTYVO_STORE_PASSWORD, TACTYVO_KEY_ALIAS, TACTYVO_KEY_PASSWORD. Ne jamais déposer la clé/mots de passe en texte. Conserver la clé sécurisée et séparée de tout APK.
+Billing : dépendance Play uniquement, offre saison à configurer et valider avec les coachs. Aucune transaction ni accès payant actif pour ce prototype.
+À vérifier : CI, tests appareils réels, import long (90 min), encodage vidéo, changement de langue/RTL, exactitude des traductions, permissions URI, mises à jour signées. Préparer fiche Play, confidentialité, Data safety, IARC, test fermé / interne.
