@@ -432,7 +432,7 @@ public class MainActivity extends Activity {
         if(summaryButton!=null){summaryButton.setText(t("summary")+"  ›");enabled(summaryButton,count>0&&editClipTarget==null);}
         if(undoButton!=null)undoButton.setVisibility(count>0&&editClipTarget==null?View.VISIBLE:View.GONE);
         if(editClipTarget!=null||count==0){lastAction.setText(t(liveMode?"mark_hint":"clip_range_hint"));lastAction.setTextColor(MUTED);return;}
-        JSONObject e=obj(a,count-1);lastAction.setTextColor(GREEN);lastAction.setText("✓ "+(explicitRange(e)?rangeText(e.optLong("clipStart"),e.optLong("clipEnd")):format(e.optLong("video",-1)>=0?e.optLong("video"):e.optLong("time"))+" · "+eventName(e));
+        JSONObject e=obj(a,count-1);lastAction.setTextColor(GREEN);lastAction.setText("✓ "+(explicitRange(e)?rangeText(e.optLong("clipStart"),e.optLong("clipEnd")):format(e.optLong("video",-1)>=0?e.optLong("video"):e.optLong("time")))+" · "+eventName(e));
     }
     private void matchHistory(){
         heading("events");eventList=column();add(body,eventList);refreshEvents();
