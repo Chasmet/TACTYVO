@@ -139,4 +139,13 @@
 <string name="clip_range_hint">Trascina le due maniglie o tocca Inizio / Fine.</string>
 <string name="custom_ranges_kept">I limiti personalizzati di ogni clip vengono mantenuti.</string>
 <string name="save_without_action">Salva senza categoria</string>
+<string name="export_mp4">Esporta MP4</string>
+<string name="saving_video">Salvataggio del video…</string>
+<string name="video_exported">Video esportato</string>
+<string name="gallery_location">Galleria → TACTYVO (Video)</string>
+<string name="gallery_error">Impossibile salvare nella galleria</string>
+<string name="save_elsewhere">Scegli un’altra posizione per salvare il file MP4.</string>
+<string name="save_as">Salva con nome…</string>
+<string name="document_location">Video salvato nella posizione scelta.</string>
+<string name="close_export">Chiudi</string>
 </resources>

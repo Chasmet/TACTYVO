@@ -139,4 +139,13 @@
 <string name="clip_range_hint">両端のつまみを動かすか開始・終了をタップ。</string>
 <string name="custom_ranges_kept">各クリップの指定範囲を保持します。</string>
 <string name="save_without_action">分類せず保存</string>
+<string name="export_mp4">MP4を書き出す</string>
+<string name="saving_video">動画を保存中…</string>
+<string name="video_exported">動画を書き出しました</string>
+<string name="gallery_location">ギャラリー → TACTYVO（動画）</string>
+<string name="gallery_error">ギャラリーに保存できませんでした</string>
+<string name="save_elsewhere">MP4の保存先を選択してください。</string>
+<string name="save_as">名前を付けて保存…</string>
+<string name="document_location">選択した場所に動画を保存しました。</string>
+<string name="close_export">閉じる</string>
 </resources>

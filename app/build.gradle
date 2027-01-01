@@ -6,8 +6,8 @@ android {
         applicationId 'com.sync30.tactyvo'
         minSdk 26
         targetSdk 36
-        versionCode 5
-        versionName '0.4.0'
+        versionCode 6
+        versionName '0.5.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         manifestPlaceholders = [appLabel: 'TACTYVO']
     }
@@ -27,7 +27,7 @@ android {
         play { dimension 'channel'; buildConfigField 'boolean', 'DIRECT', 'false' }
     }
     buildTypes {
-        debug { applicationIdSuffix ".test4"; manifestPlaceholders = [appLabel: "TACTYVO Test 0.4"] }
+        debug { applicationIdSuffix ".test5"; manifestPlaceholders = [appLabel: "TACTYVO Test 0.5"] }
         release {
             minifyEnabled false
             if (System.getenv('TACTYVO_KEYSTORE_FILE')) signingConfig signingConfigs.release

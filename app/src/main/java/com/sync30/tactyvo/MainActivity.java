@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
     private SeekBar seekBar; private TextView videoTime,videoStatus,lastAction; private Button playButton,playerChoice,markButton,summaryButton,historyButton,undoButton;
     private Dialog markSheet;
     private ClipRangeView clipRangeView;
-    private Button startClipButton,endClipButton,previewClipButton;
+    private Button startClipButton,endClipButton,previewClipButton,exportClipButton;
     private TextView clipLength;
     private long clipStart=-1,clipEnd=-1;
     private boolean rangePinned=false,previewing=false;
@@ -57,8 +57,9 @@ public class MainActivity extends Activity {
     private int screen=0, selectedPlayer=-1;
     private long videoPosition=0;
     private Transformer transformer;
-    private ProgressDialog exportDialog;
-    private File exportFile;
+    private ProgressDialog exportDialog,saveDialog;
+    private File exportFile,pendingDocument;
+    private boolean publishingVideo=false;
     private UpdateManager updater;
     private boolean directAutoChecked=false;
     private final Runnable ticker=new Runnable(){public void run(){
@@ -77,8 +78,9 @@ public class MainActivity extends Activity {
         Locale locale=Locale.forLanguageTag(lang); Configuration c=new Configuration(base.getResources().getConfiguration());c.setLocale(locale);c.setLayoutDirection(locale);
         super.attachBaseContext(base.createConfigurationContext(c));
     }
-    @Override protected void onCreate(Bundle state){super.onCreate(state);load();updater=new UpdateManager(this);show(0);handler.post(ticker);}
-    @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);if(transformer!=null){transformer.cancel();if(exportFile!=null)exportFile.delete();}if(exportDialog!=null)exportDialog.dismiss();if(markSheet!=null){markSheet.setOnDismissListener(null);markSheet.dismiss();}captureVideo();releaseVideo();super.onDestroy();}
+    @Override protected void onCreate(Bundle state){super.onCreate(state);load();if(state!=null){String pending=state.getString("pendingExport");if(pending!=null)pendingDocument=new File(new File(getFilesDir(),"exports"),new File(pending).getName());}updater=new UpdateManager(this);show(0);handler.post(ticker);}
+    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);if(pendingDocument!=null)out.putString("pendingExport",pendingDocument.getName());}
+    @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);if(transformer!=null){transformer.cancel();if(exportFile!=null)exportFile.delete();}if(exportDialog!=null)exportDialog.dismiss();if(saveDialog!=null)saveDialog.dismiss();if(markSheet!=null){markSheet.setOnDismissListener(null);markSheet.dismiss();}captureVideo();releaseVideo();super.onDestroy();}
     @Override protected void onResume(){super.onResume();if(updater!=null&&BuildConfig.DIRECT&&prefs().getBoolean("auto_update",false)&&!directAutoChecked){directAutoChecked=true;checkUpdate(false);}}
     @Override protected void onPause(){super.onPause();captureVideo();if(video!=null)video.pause();}
     private android.content.SharedPreferences prefs(){return getSharedPreferences("prefs",MODE_PRIVATE);}
@@ -117,7 +119,7 @@ public class MainActivity extends Activity {
     private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
     private void enabled(Button b,boolean enable){if(b!=null){b.setEnabled(enable);b.setAlpha(enable?1f:.46f);}}
     private void show(int page){
-        captureVideo();releaseVideo();clipRangeView=null;startClipButton=null;endClipButton=null;previewClipButton=null;clipLength=null;clipStart=-1;clipEnd=-1;rangePinned=false;previewing=false;clock=null;updateText=null;seekBar=null;videoTime=null;videoStatus=null;playButton=null;playerChoice=null;lastAction=null;eventList=null;markButton=null;summaryButton=null;historyButton=null;undoButton=null;seeking=false;screen=page;
+        captureVideo();releaseVideo();clipRangeView=null;startClipButton=null;endClipButton=null;previewClipButton=null;exportClipButton=null;clipLength=null;clipStart=-1;clipEnd=-1;rangePinned=false;previewing=false;clock=null;updateText=null;seekBar=null;videoTime=null;videoStatus=null;playButton=null;playerChoice=null;lastAction=null;eventList=null;markButton=null;summaryButton=null;historyButton=null;undoButton=null;seeking=false;screen=page;
         root=column();root.setBackgroundColor(BG);root.setPadding(dp(16),dp(6),dp(16),dp(8));root.setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
         if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets a=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(dp(16)+a.left,dp(6)+a.top,dp(16)+a.right,dp(8)+a.bottom);return insets;});
         if(page==4&&activeMatch!=null&&matchStep==1){
@@ -203,7 +205,16 @@ public class MainActivity extends Activity {
         if(liveMode)livePanel();else{videoPanel();if(!activeMatch.optString("video").isEmpty())rangePanel();}
         LinearLayout feedback=row();lastAction=label("",13,MUTED,false);lastAction.setMaxLines(1);lastAction.setEllipsize(TextUtils.TruncateAt.END);feedback.addView(lastAction,new LinearLayout.LayoutParams(0,-2,1));
         undoButton=btn(t("undo"),()->undoLast(),false);undoButton.setTextSize(12);undoButton.setMinimumHeight(dp(38));undoButton.setMinHeight(dp(38));feedback.addView(undoButton);add(body,feedback);
-        markButton=btn(t(editClipTarget!=null?"save":liveMode?"mark_action":"save_clip"),()->{if(editClipTarget!=null)saveEditedClip();else openMarkSheet();},true);markButton.setTextSize(18);body.addView(markButton,new LinearLayout.LayoutParams(-1,dp(56)));
+        markButton=btn(t(editClipTarget!=null?"save":liveMode?"mark_action":"save_clip"),()->{if(editClipTarget!=null)saveEditedClip();else openMarkSheet();},true);markButton.setTextSize(18);
+        if(!liveMode&&!activeMatch.optString("video").isEmpty()){
+            LinearLayout actions=row();
+            markButton=btn(t(editClipTarget!=null?"save":"save_clip"),()->{if(editClipTarget!=null)saveEditedClip();else openMarkSheet();},false);
+            markButton.setTextSize(14);markButton.setPadding(dp(6),dp(4),dp(6),dp(4));
+            exportClipButton=btn(t("export_mp4"),this::exportSelectedClip,true);exportClipButton.setTextSize(16);exportClipButton.setPadding(dp(6),dp(4),dp(6),dp(4));
+            LinearLayout.LayoutParams left=new LinearLayout.LayoutParams(0,dp(56),1.15f);left.setMarginEnd(dp(6));actions.addView(markButton,left);
+            actions.addView(exportClipButton,new LinearLayout.LayoutParams(0,dp(56),1f));body.addView(actions);
+            enabled(exportClipButton,videoReady&&clipEnd>clipStart);
+        }else body.addView(markButton,new LinearLayout.LayoutParams(-1,dp(56)));
         LinearLayout foot=row();historyButton=btn(t("actions_short"),()->{editClipTarget=null;goStep(3);},false);weight(foot,historyButton);
         summaryButton=btn(t("summary")+"  ›",()->goStep(2),false);weight(foot,summaryButton);add(body,foot);
         updateLastAction();enabled(markButton,liveMode||videoReady);
@@ -306,7 +317,7 @@ public class MainActivity extends Activity {
         range.addView(times);add(body,range);setRangeEnabled(false);
     }
     private void setRangeEnabled(boolean on){
-        if(clipRangeView!=null)clipRangeView.setEnabled(on);enabled(startClipButton,on);enabled(endClipButton,on);enabled(previewClipButton,on);
+        if(clipRangeView!=null)clipRangeView.setEnabled(on);enabled(startClipButton,on);enabled(endClipButton,on);enabled(previewClipButton,on);enabled(exportClipButton,on);
     }
     private boolean explicitRange(JSONObject e){return e.has("clipStart")&&e.has("clipEnd")&&e.optLong("clipEnd",-1)>e.optLong("clipStart",-1)&&e.optLong("clipStart",-1)>=0;}
     private String rangeText(long start,long end){return ClipTime.display(start)+" – "+ClipTime.display(end);}
@@ -488,6 +499,11 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent intent){
         super.onActivityResult(request,result,intent);
+        if(request==43){
+            File file=pendingDocument;pendingDocument=null;
+            if(result==RESULT_OK&&intent!=null&&intent.getData()!=null&&file!=null&&file.isFile())saveDocument(file,intent.getData());
+            return;
+        }
         if((request==41||request==42)&&result==RESULT_OK&&intent!=null&&intent.getData()!=null){
             Uri uri=intent.getData();try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception e){toast(t("error"));return;}
             captureVideo();releaseVideo();
@@ -522,18 +538,64 @@ public class MainActivity extends Activity {
     private void editEvent(JSONObject e){stringDialog(t("edit"),t("action"),eventName(e),s->{put(e,"action","custom");put(e,"custom",s);save();refreshEvents();updateLastAction();});}
     private File output(String ext){File dir=new File(getFilesDir(),"exports");if(!dir.exists())dir.mkdirs();return new File(dir,"TACTYVO_"+System.currentTimeMillis()+"."+ext);}
     private void generate(String player,int before,int after){
-        if(transformer!=null||activeMatch.optString("video").isEmpty())return;
+        if(transformer!=null||publishingVideo||activeMatch.optString("video").isEmpty())return;
         long duration=activeMatch.optLong("duration",0);
         if(duration<=0){android.media.MediaMetadataRetriever mmr=new android.media.MediaMetadataRetriever();try{mmr.setDataSource(this,Uri.parse(activeMatch.optString("video")));duration=Long.parseLong(mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION));}catch(Exception ex){toast(t("video_error"));return;}finally{try{mmr.release();}catch(Exception ignored){}}}
         List<Long> moments=new ArrayList<>();List<ClipPlanner.Range> manual=new ArrayList<>();JSONArray a=arr(activeMatch,"events");for(int i=0;i<a.length();i++){JSONObject e=obj(a,i);if(MatchEventPolicy.includes(player,e.optString("player"))){if(explicitRange(e))manual.add(new ClipPlanner.Range(e.optLong("clipStart"),e.optLong("clipEnd")));else moments.add(eventVideo(e));}}
         List<ClipPlanner.Range> ranges=ClipPlanner.planSelections(manual,moments,before*1000L,after*1000L,duration);if(ranges.isEmpty()){toast(t("no_clips"));return;}
-        List<EditedMediaItem> items=new ArrayList<>();Uri uri=Uri.parse(activeMatch.optString("video"));for(ClipPlanner.Range r:ranges){MediaItem item=new MediaItem.Builder().setUri(uri).setClippingConfiguration(new MediaItem.ClippingConfiguration.Builder().setStartPositionMs(r.start).setEndPositionMs(r.end).build()).build();items.add(new EditedMediaItem.Builder(item).build());}
-        try{if(video!=null)video.pause();exportFile=output("mp4");final File result=exportFile;exportDialog=new ProgressDialog(this);exportDialog.setTitle(t("highlights"));exportDialog.setMessage(t("working"));exportDialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);exportDialog.setMax(100);exportDialog.setCancelable(false);exportDialog.setButton(-2,t("cancel"),(d,w)->{if(transformer!=null){transformer.cancel();transformer=null;}result.delete();exportDialog=null;exportFile=null;});
-            transformer=new Transformer.Builder(this).setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(new Transformer.Listener(){@Override public void onCompleted(Composition c,ExportResult r){finishExport();if(result.isFile()&&result.length()>0)offerFile(result,"video/mp4");else toast(t("error"));}@Override public void onError(Composition c,ExportResult r,ExportException e){finishExport();result.delete();new AlertDialog.Builder(MainActivity.this).setTitle(t("error")).setMessage(e.getMessage()).setPositiveButton("OK",null).show();}}).build();
-            Composition composition=new Composition.Builder(new EditedMediaItemSequence.Builder(items).build()).build();exportDialog.show();transformer.start(composition,result.getAbsolutePath());ProgressHolder holder=new ProgressHolder();handler.post(new Runnable(){public void run(){if(transformer==null||exportDialog==null)return;if(transformer.getProgress(holder)==Transformer.PROGRESS_STATE_AVAILABLE)exportDialog.setProgress(holder.progress);handler.postDelayed(this,300);}});
+        exportRanges(Uri.parse(activeMatch.optString("video")),ranges,t("highlights"));
+    }
+    private void exportSelectedClip(){
+        if(transformer!=null||publishingVideo)return;
+        if(!videoReady||video==null){toast(t("need_video"));return;}
+        if(!ClipTime.valid(clipStart,clipEnd,video.getDuration())){toast(t("invalid_range"));return;}
+        rangePinned=true;stopClipPreview();video.pause();
+        exportRanges(Uri.parse(activeMatch.optString("video")),Collections.singletonList(new ClipPlanner.Range(clipStart,clipEnd)),t("export_mp4"));
+    }
+    private void exportRanges(Uri uri,List<ClipPlanner.Range> ranges,String title){
+        if(transformer!=null||publishingVideo||ranges.isEmpty())return;
+        List<EditedMediaItem> items=new ArrayList<>();for(ClipPlanner.Range r:ranges){MediaItem item=new MediaItem.Builder().setUri(uri).setClippingConfiguration(new MediaItem.ClippingConfiguration.Builder().setStartPositionMs(r.start).setEndPositionMs(r.end).build()).build();items.add(new EditedMediaItem.Builder(item).build());}
+        try{if(video!=null)video.pause();exportFile=output("mp4");final File result=exportFile;exportDialog=new ProgressDialog(this);exportDialog.setTitle(title);exportDialog.setMessage(t("working"));exportDialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);exportDialog.setMax(100);exportDialog.setCancelable(false);exportDialog.setButton(-2,t("cancel"),(d,w)->{if(transformer!=null){transformer.cancel();transformer=null;}result.delete();exportDialog=null;exportFile=null;});
+            transformer=new Transformer.Builder(this).setVideoMimeType(MimeTypes.VIDEO_H264).setAudioMimeType(MimeTypes.AUDIO_AAC).addListener(new Transformer.Listener(){@Override public void onCompleted(Composition c,ExportResult r){if(exportFile!=result)return;finishExport();if(result.isFile()&&result.length()>0)publishVideo(result);else{result.delete();toast(t("error"));}}@Override public void onError(Composition c,ExportResult r,ExportException e){if(exportFile!=result)return;finishExport();result.delete();new AlertDialog.Builder(MainActivity.this).setTitle(t("error")).setMessage(e.getMessage()).setPositiveButton("OK",null).show();}}).build();
+            Composition composition=new Composition.Builder(new EditedMediaItemSequence.Builder(items).build()).build();exportDialog.show();transformer.start(composition,result.getAbsolutePath());ProgressHolder holder=new ProgressHolder();handler.post(new Runnable(){public void run(){if(transformer==null||exportDialog==null||exportFile!=result)return;if(transformer.getProgress(holder)==Transformer.PROGRESS_STATE_AVAILABLE)exportDialog.setProgress(holder.progress);handler.postDelayed(this,300);}});
         }catch(Exception e){if(transformer!=null)transformer.cancel();File failed=exportFile;finishExport();if(failed!=null)failed.delete();toast(t("error"));}
     }
     private void finishExport(){transformer=null;if(exportDialog!=null){exportDialog.dismiss();exportDialog=null;}exportFile=null;}
+    // Every new MP4 is made accessible outside the private app folder.
+    private void publishVideo(File file){
+        if(Build.VERSION.SDK_INT<29){chooseSaveLocation(file);return;}
+        publishingVideo=true;ProgressDialog saving=ProgressDialog.show(this,t("export_mp4"),t("saving_video"),true,false);saveDialog=saving;
+        ContentResolver resolver=getApplicationContext().getContentResolver();
+        new Thread(()->{
+            Uri saved=null;try{saved=VideoExportStorage.publish(resolver,file);}catch(Exception e){android.util.Log.w("TACTYVO","Gallery export failed",e);}
+            final Uri dest=saved;runOnUiThread(()->{
+                publishingVideo=false;if(isFinishing()||isDestroyed())return;saving.dismiss();saveDialog=null;
+                if(dest!=null)showVideoResult(file,dest,t("gallery_location"));
+                else new AlertDialog.Builder(this).setTitle(t("gallery_error")).setMessage(t("save_elsewhere"))
+                    .setPositiveButton(t("save_as"),(d,w)->chooseSaveLocation(file)).setNeutralButton(t("share"),(d,w)->share(FileProvider.getUriForFile(this,getPackageName()+".files",file),"video/mp4")).setNegativeButton(t("cancel"),null).show();
+            });
+        },"tactyvo-gallery").start();
+    }
+    private void chooseSaveLocation(File file){
+        pendingDocument=file;Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("video/mp4").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,file.getName());
+        try{startActivityForResult(intent,43);}catch(Exception e){pendingDocument=null;offerFile(file,"video/mp4");}
+    }
+    private void saveDocument(File file,Uri dest){
+        publishingVideo=true;ProgressDialog saving=ProgressDialog.show(this,t("export_mp4"),t("saving_video"),true,false);saveDialog=saving;
+        ContentResolver resolver=getApplicationContext().getContentResolver();
+        new Thread(()->{
+            boolean ok=false;try{VideoExportStorage.copyTo(resolver,file,dest);ok=true;}catch(Exception e){android.util.Log.w("TACTYVO","Document export failed",e);}
+            final boolean success=ok;runOnUiThread(()->{publishingVideo=false;if(isFinishing()||isDestroyed())return;saving.dismiss();saveDialog=null;if(success)showVideoResult(file,dest,t("document_location"));else new AlertDialog.Builder(this).setTitle(t("error")).setMessage(t("save_elsewhere")).setPositiveButton(t("save_as"),(d,w)->chooseSaveLocation(file)).setNegativeButton(t("cancel"),null).show();});
+        },"tactyvo-document").start();
+    }
+    private void showVideoResult(File file,Uri saved,String location){
+        // Share the durable local copy via FileProvider; the public file is in the user's gallery/documents.
+        Uri shared=FileProvider.getUriForFile(this,getPackageName()+".files",file);
+        new AlertDialog.Builder(this).setTitle(t("video_exported")).setMessage(location+"\n"+file.getName())
+            .setPositiveButton(t("share"),(d,w)->share(shared,"video/mp4"))
+            .setNeutralButton(t("play_video"),(d,w)->{try{startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(saved,"video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}catch(Exception e){try{startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(shared,"video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}catch(Exception ignored){toast(t("error"));}}})
+            .setNegativeButton(t("close_export"),null).show();
+    }
     private void offerFile(File f,String mime){Uri uri=FileProvider.getUriForFile(this,getPackageName()+".files",f);AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle(t("done")).setMessage(f.getName()).setPositiveButton(t("share"),(d,w)->share(uri,mime)).setNegativeButton(t("cancel"),null);if(mime.equals("video/mp4"))b.setNeutralButton(t("preview"),(d,w)->{try{startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri,mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}catch(Exception e){toast(t("error"));}});b.show();}
     private void share(Uri uri,String mime){Intent i=new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);i.setClipData(ClipData.newRawUri("TACTYVO",uri));startActivity(Intent.createChooser(i,t("share")));}
     private String csv(String s){return "\""+s.replace("\"","\"\"")+"\"";}

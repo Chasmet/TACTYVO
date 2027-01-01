@@ -139,4 +139,13 @@
 <string name="clip_range_hint">Drag both handles or tap Start / End.</string>
 <string name="custom_ranges_kept">Each clip retains its custom boundaries.</string>
 <string name="save_without_action">Save without category</string>
+<string name="export_mp4">Export MP4</string>
+<string name="saving_video">Saving video…</string>
+<string name="video_exported">Video exported</string>
+<string name="gallery_location">Gallery → TACTYVO (Videos)</string>
+<string name="gallery_error">Could not save to gallery</string>
+<string name="save_elsewhere">Choose another location to save the MP4.</string>
+<string name="save_as">Save as…</string>
+<string name="document_location">Video saved to the selected location.</string>
+<string name="close_export">Close</string>
 </resources>

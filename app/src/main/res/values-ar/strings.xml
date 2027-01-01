@@ -139,4 +139,13 @@
 <string name="clip_range_hint">حرّك المقبضين أو اضغط البداية / النهاية.</string>
 <string name="custom_ranges_kept">يتم الحفاظ على الحدود المخصصة لكل مقطع.</string>
 <string name="save_without_action">حفظ دون تصنيف</string>
+<string name="export_mp4">تصدير MP4</string>
+<string name="saving_video">جارٍ حفظ الفيديو…</string>
+<string name="video_exported">تم تصدير الفيديو</string>
+<string name="gallery_location">المعرض: TACTYVO (الفيديوهات)</string>
+<string name="gallery_error">تعذر الحفظ في المعرض</string>
+<string name="save_elsewhere">اختر مكانًا آخر لحفظ ملف MP4.</string>
+<string name="save_as">حفظ باسم…</string>
+<string name="document_location">تم حفظ الفيديو في المكان المحدد.</string>
+<string name="close_export">إغلاق</string>
 </resources>

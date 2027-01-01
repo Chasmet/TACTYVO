@@ -139,4 +139,13 @@
 <string name="clip_range_hint">拖动两端手柄或点击开始/结束。</string>
 <string name="custom_ranges_kept">保留每个片段的自定义范围。</string>
 <string name="save_without_action">不分类保存</string>
+<string name="export_mp4">导出 MP4</string>
+<string name="saving_video">正在保存视频…</string>
+<string name="video_exported">视频已导出</string>
+<string name="gallery_location">相册 → TACTYVO（视频）</string>
+<string name="gallery_error">无法保存到相册</string>
+<string name="save_elsewhere">请选择其他位置保存 MP4。</string>
+<string name="save_as">另存为…</string>
+<string name="document_location">视频已保存到所选位置。</string>
+<string name="close_export">关闭</string>
 </resources>
