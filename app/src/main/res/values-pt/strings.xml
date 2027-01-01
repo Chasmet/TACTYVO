@@ -127,4 +127,16 @@
 <string name="no_matches_yet">Ainda não há jogos.</string>
 <string name="mark_hint">Marca os momentos importantes durante a reprodução.</string>
 <string name="choose_summary">Escolher ações a juntar</string>
+<string name="clip">Clipe</string>
+<string name="clip_start">Início</string>
+<string name="clip_end">Fim</string>
+<string name="clip_preview">Reproduzir clipe</string>
+<string name="save_clip">Guardar clipe</string>
+<string name="edit_clip">Editar limites</string>
+<string name="use_position">Posição atual</string>
+<string name="invalid_range">O início deve ser anterior ao fim e estar dentro do vídeo.</string>
+<string name="precise_time_hint">Ex. 00:10 ou 00:10.500</string>
+<string name="clip_range_hint">Arrasta as duas pegas ou toca em Início / Fim.</string>
+<string name="custom_ranges_kept">Os limites personalizados de cada clipe são mantidos.</string>
+<string name="save_without_action">Guardar sem categoria</string>
 </resources>

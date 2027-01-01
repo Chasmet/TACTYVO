@@ -127,4 +127,16 @@
 <string name="no_matches_yet">まだ試合がありません。</string>
 <string name="mark_hint">再生中に重要な場面を記録してください。</string>
 <string name="choose_summary">まとめるプレーを選択</string>
+<string name="clip">クリップ</string>
+<string name="clip_start">開始</string>
+<string name="clip_end">終了</string>
+<string name="clip_preview">クリップを再生</string>
+<string name="save_clip">クリップを保存</string>
+<string name="edit_clip">範囲を編集</string>
+<string name="use_position">現在位置</string>
+<string name="invalid_range">開始は終了より前で動画内にしてください。</string>
+<string name="precise_time_hint">例 00:10 または 00:10.500</string>
+<string name="clip_range_hint">両端のつまみを動かすか開始・終了をタップ。</string>
+<string name="custom_ranges_kept">各クリップの指定範囲を保持します。</string>
+<string name="save_without_action">分類せず保存</string>
 </resources>

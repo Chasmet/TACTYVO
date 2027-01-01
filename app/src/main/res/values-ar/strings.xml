@@ -127,4 +127,16 @@
 <string name="no_matches_yet">لا توجد مباريات بعد.</string>
 <string name="mark_hint">سجّل اللحظات المهمة أثناء التشغيل.</string>
 <string name="choose_summary">اختر الحركات المراد جمعها</string>
+<string name="clip">مقطع</string>
+<string name="clip_start">البداية</string>
+<string name="clip_end">النهاية</string>
+<string name="clip_preview">تشغيل المقطع</string>
+<string name="save_clip">حفظ المقطع</string>
+<string name="edit_clip">تعديل الحدود</string>
+<string name="use_position">الموضع الحالي</string>
+<string name="invalid_range">يجب أن تسبق البداية النهاية وأن تكون داخل الفيديو.</string>
+<string name="precise_time_hint">مثال 00:10 أو 00:10.500</string>
+<string name="clip_range_hint">حرّك المقبضين أو اضغط البداية / النهاية.</string>
+<string name="custom_ranges_kept">يتم الحفاظ على الحدود المخصصة لكل مقطع.</string>
+<string name="save_without_action">حفظ دون تصنيف</string>
 </resources>

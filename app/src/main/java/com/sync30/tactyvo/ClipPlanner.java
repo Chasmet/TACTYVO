@@ -10,8 +10,16 @@ public final class ClipPlanner {
         public Range(long start,long end){this.start=start;this.end=end;}
     }
     public static List<Range> plan(List<Long> moments, long before, long after, long duration){
+        return planSelections(new ArrayList<>(),moments,before,after,duration);
+    }
+    /** Explicit intervals are used unchanged; only legacy timestamp markers use padding. */
+    public static List<Range> planSelections(List<Range> selections,List<Long> moments,long before,long after,long duration){
         if(before<0||after<0||duration<=0) throw new IllegalArgumentException("Invalid time");
         List<Range> raw=new ArrayList<>();
+        for(Range range:selections){
+            long a=Math.max(0,range.start),b=Math.min(range.end,duration);
+            if(a<b)raw.add(new Range(a,b));
+        }
         for(long t:moments){
             if(t<0||t>=duration) continue;
             long a=Math.max(0,t-before),b=Math.min(duration,t+after);

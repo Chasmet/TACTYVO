@@ -127,4 +127,16 @@
 <string name="no_matches_yet">Aucun match pour le moment.</string>
 <string name="mark_hint">Marque les moments importants pendant la lecture.</string>
 <string name="choose_summary">Sélectionner les actions à réunir</string>
+<string name="clip">Extrait</string>
+<string name="clip_start">Début</string>
+<string name="clip_end">Fin</string>
+<string name="clip_preview">Lire l’extrait</string>
+<string name="save_clip">Enregistrer l’extrait</string>
+<string name="edit_clip">Modifier les limites</string>
+<string name="use_position">Position actuelle</string>
+<string name="invalid_range">Le début doit précéder la fin et rester dans la vidéo.</string>
+<string name="precise_time_hint">Ex. 00:10 ou 00:10.500</string>
+<string name="clip_range_hint">Déplace les deux poignées ou touche Début / Fin.</string>
+<string name="custom_ranges_kept">Les limites personnalisées de chaque extrait sont conservées.</string>
+<string name="save_without_action">Enregistrer sans catégorie</string>
 </resources>

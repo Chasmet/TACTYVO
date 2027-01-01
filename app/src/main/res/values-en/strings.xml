@@ -127,4 +127,16 @@
 <string name="no_matches_yet">No matches yet.</string>
 <string name="mark_hint">Mark important moments during playback.</string>
 <string name="choose_summary">Choose actions to combine</string>
+<string name="clip">Clip</string>
+<string name="clip_start">Start</string>
+<string name="clip_end">End</string>
+<string name="clip_preview">Play clip</string>
+<string name="save_clip">Save clip</string>
+<string name="edit_clip">Edit boundaries</string>
+<string name="use_position">Current position</string>
+<string name="invalid_range">Start must be before end and within the video.</string>
+<string name="precise_time_hint">E.g. 00:10 or 00:10.500</string>
+<string name="clip_range_hint">Drag both handles or tap Start / End.</string>
+<string name="custom_ranges_kept">Each clip retains its custom boundaries.</string>
+<string name="save_without_action">Save without category</string>
 </resources>

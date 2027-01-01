@@ -127,4 +127,16 @@
 <string name="no_matches_yet">아직 경기가 없습니다.</string>
 <string name="mark_hint">재생 중 중요한 순간을 기록하세요.</string>
 <string name="choose_summary">합칠 동작 선택</string>
+<string name="clip">클립</string>
+<string name="clip_start">시작</string>
+<string name="clip_end">끝</string>
+<string name="clip_preview">클립 재생</string>
+<string name="save_clip">클립 저장</string>
+<string name="edit_clip">범위 수정</string>
+<string name="use_position">현재 위치</string>
+<string name="invalid_range">시작은 끝보다 앞이고 영상 범위 안이어야 합니다.</string>
+<string name="precise_time_hint">예: 00:10 또는 00:10.500</string>
+<string name="clip_range_hint">양쪽 핸들을 끌거나 시작/끝을 누르세요.</string>
+<string name="custom_ranges_kept">각 클립의 사용자 지정 범위를 유지합니다.</string>
+<string name="save_without_action">분류 없이 저장</string>
 </resources>

@@ -127,4 +127,16 @@
 <string name="no_matches_yet">暂无比赛。</string>
 <string name="mark_hint">播放时标记重要时刻。</string>
 <string name="choose_summary">选择要合成的动作</string>
+<string name="clip">片段</string>
+<string name="clip_start">开始</string>
+<string name="clip_end">结束</string>
+<string name="clip_preview">播放片段</string>
+<string name="save_clip">保存片段</string>
+<string name="edit_clip">编辑范围</string>
+<string name="use_position">当前位置</string>
+<string name="invalid_range">开始必须早于结束且在视频范围内。</string>
+<string name="precise_time_hint">例如 00:10 或 00:10.500</string>
+<string name="clip_range_hint">拖动两端手柄或点击开始/结束。</string>
+<string name="custom_ranges_kept">保留每个片段的自定义范围。</string>
+<string name="save_without_action">不分类保存</string>
 </resources>

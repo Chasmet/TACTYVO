@@ -127,4 +127,16 @@
 <string name="no_matches_yet">Noch keine Spiele.</string>
 <string name="mark_hint">Markiere wichtige Momente während der Wiedergabe.</string>
 <string name="choose_summary">Aktionen zum Zusammenführen wählen</string>
+<string name="clip">Ausschnitt</string>
+<string name="clip_start">Start</string>
+<string name="clip_end">Ende</string>
+<string name="clip_preview">Ausschnitt abspielen</string>
+<string name="save_clip">Ausschnitt speichern</string>
+<string name="edit_clip">Grenzen bearbeiten</string>
+<string name="use_position">Aktuelle Position</string>
+<string name="invalid_range">Start muss vor dem Ende liegen und innerhalb des Videos sein.</string>
+<string name="precise_time_hint">Z. B. 00:10 oder 00:10.500</string>
+<string name="clip_range_hint">Ziehe die beiden Griffe oder tippe auf Start / Ende.</string>
+<string name="custom_ranges_kept">Die individuellen Grenzen jedes Ausschnitts bleiben erhalten.</string>
+<string name="save_without_action">Ohne Kategorie speichern</string>
 </resources>

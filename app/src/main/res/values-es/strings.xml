@@ -127,4 +127,16 @@
 <string name="no_matches_yet">Todavía no hay partidos.</string>
 <string name="mark_hint">Marca los momentos importantes durante la reproducción.</string>
 <string name="choose_summary">Elegir acciones para reunir</string>
+<string name="clip">Fragmento</string>
+<string name="clip_start">Inicio</string>
+<string name="clip_end">Fin</string>
+<string name="clip_preview">Ver fragmento</string>
+<string name="save_clip">Guardar fragmento</string>
+<string name="edit_clip">Editar límites</string>
+<string name="use_position">Posición actual</string>
+<string name="invalid_range">El inicio debe preceder al final y estar dentro del vídeo.</string>
+<string name="precise_time_hint">Ej. 00:10 o 00:10.500</string>
+<string name="clip_range_hint">Arrastra los dos controles o toca Inicio / Fin.</string>
+<string name="custom_ranges_kept">Se conservan los límites personalizados de cada fragmento.</string>
+<string name="save_without_action">Guardar sin categoría</string>
 </resources>
