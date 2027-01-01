@@ -12,3 +12,7 @@ Build https://github.com/Chasmet/TACTYVO/actions/runs/53123251439 réussi (commi
 
 ## 0.2.0 — Retour test utilisateur
 Parcours match réorganisé : modes analyse vidéo/direct, lecteur Media3 avec TextureView et contrôles intégrés, boutons d'action immédiats, attribution facultative à l'équipe, ajout de joueur depuis le match, confirmation d'enregistrement et export de toutes les actions. Une action vidéo non synchronisée conserve son timestamp vidéo. Toutes les chaînes ajoutées sont traduites dans les 10 langues existantes. VersionCode 2, mêmes applicationId/flavors. Le test utilisateur de l'APK 0.1.0 a montré un lecteur noir/commandes flottantes et un blocage à la sélection d'un joueur ; la correction doit être confirmée sur Android réel après CI.
+
+## 0.2.1 — Parcours guidé
+Après analyse de l’enregistrement utilisateur : nouveau match sans redirection obligatoire vers Équipes, trois écrans Joueurs / Analyser / Résumé et navigation fixe. Lecteur Media3 TextureView conservé depuis 0.2.0, contrôles visibles, positions à 5 s, bouton joueur et actions directes. Résumé MP4 individuel ou toutes actions, synchronisation des repères live séparée, exports de données déplacés dans Résumé. 110 chaînes dans chacune des 10 langues (égalité des clés vérifiée). VersionCode 3. APK de test isolée com.sync30.tactyvo.direct.test2 pour ne pas écraser les installations debug signées avec une autre clé. Packages release inchangés. CI et essai réel du lecteur/export à confirmer.
+
