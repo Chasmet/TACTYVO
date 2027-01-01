@@ -26,6 +26,7 @@ android {
         play { dimension 'channel'; buildConfigField 'boolean', 'DIRECT', 'false' }
     }
     buildTypes {
+        debug { applicationIdSuffix ".test" }
         release {
             minifyEnabled false
             if (System.getenv('TACTYVO_KEYSTORE_FILE')) signingConfig signingConfigs.release

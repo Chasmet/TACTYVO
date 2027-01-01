@@ -17,9 +17,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: |
+          set -eu
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          if ! test -f "$SDK/platforms/android-36/android.jar" || ! test -x "$SDK/build-tools/36.0.0/apksigner"; then
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          fi
       - name: Build and unit tests
         run: gradle --no-daemon :app:testDirectDebugUnitTest :app:assembleDirectDebug :app:bundlePlayRelease
       - name: Record artifacts
