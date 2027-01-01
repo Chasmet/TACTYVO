@@ -72,4 +72,17 @@
 <string name="play_store">通过Google Play更新</string>
 <string name="season">赛季订阅（即将推出）</string>
 <string name="video_consent">我有权使用该视频。</string>
+<string name="mode_video">视频分析</string>
+<string name="mode_live">实时比赛</string>
+<string name="whole_team">全队（未指定球员）</string>
+<string name="tap_action">点击动作即可记录</string>
+<string name="video_intro">导入比赛视频，找到相应时刻，然后点击动作。</string>
+<string name="video_loading">正在加载视频…</string>
+<string name="replace_video">更换</string>
+<string name="video_ready">视频已准备好：在适当时刻点击动作。</string>
+<string name="video_failed">无法播放视频，请尝试其他文件。</string>
+<string name="kickoff_optional">同步开球时间</string>
+<string name="sync_saved">开球时间已同步。</string>
+<string name="action_saved">动作已记录</string>
+<string name="all_actions">所有动作</string>
 </resources>

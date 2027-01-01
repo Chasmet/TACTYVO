@@ -72,4 +72,17 @@
 <string name="play_store">Updates über Google Play</string>
 <string name="season">Saisonangebot (demnächst)</string>
 <string name="video_consent">Ich darf dieses Video verwenden.</string>
+<string name="mode_video">Videoanalyse</string>
+<string name="mode_live">Live-Spiel</string>
+<string name="whole_team">Gesamtes Team (ohne Spieler)</string>
+<string name="tap_action">Tippe auf eine Aktion, um sie zu erfassen</string>
+<string name="video_intro">Importiere ein Spielvideo, finde die Szene und tippe auf eine Aktion.</string>
+<string name="video_loading">Video wird geladen…</string>
+<string name="replace_video">Ersetzen</string>
+<string name="video_ready">Video bereit: Tippe im richtigen Moment auf eine Aktion.</string>
+<string name="video_failed">Video kann nicht abgespielt werden. Versuche ein anderes.</string>
+<string name="kickoff_optional">Anstoß synchronisieren</string>
+<string name="sync_saved">Anstoß synchronisiert.</string>
+<string name="action_saved">Aktion erfasst</string>
+<string name="all_actions">Alle Aktionen</string>
 </resources>

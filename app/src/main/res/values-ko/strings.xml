@@ -72,4 +72,17 @@
 <string name="play_store">Google Play 업데이트</string>
 <string name="season">시즌 상품(예정)</string>
 <string name="video_consent">이 영상의 사용 권한이 있습니다.</string>
+<string name="mode_video">영상 분석</string>
+<string name="mode_live">실시간 경기</string>
+<string name="whole_team">팀 전체 (선수 미지정)</string>
+<string name="tap_action">동작을 눌러 기록하세요</string>
+<string name="video_intro">경기 영상을 불러오고 해당 장면을 찾은 뒤 동작을 누르세요.</string>
+<string name="video_loading">영상 로딩 중…</string>
+<string name="replace_video">변경</string>
+<string name="video_ready">영상 준비 완료: 해당 순간의 동작을 누르세요.</string>
+<string name="video_failed">영상을 재생할 수 없습니다. 다른 파일을 사용해 보세요.</string>
+<string name="kickoff_optional">킥오프 동기화</string>
+<string name="sync_saved">킥오프 동기화 완료.</string>
+<string name="action_saved">동작 기록 완료</string>
+<string name="all_actions">모든 동작</string>
 </resources>

@@ -9,3 +9,6 @@ Billing : dépendance Play uniquement, offre saison à configurer et valider ave
 
 ## Résultat CI
 Build https://github.com/Chasmet/TACTYVO/actions/runs/53123251439 réussi (commit code 424c7161c9ff250a19d33cc6f7e7c5fc5cb1e71a). Cinq tests unitaires réussis. APK test debug : 5 264 067 octets, signé debug (apksigner vérifié), package com.sync30.tactyvo.direct.test. AAB non signé : 4 721 717 octets. SHA-256 des fichiers vérifiés. Les deux fichiers sont importés dans les dossiers APK/AAB du téléphone et les tailles concordent. Les essais UI et export MP4 réels restent à faire. La clé de production n'est pas provisionnée, aucune release stable ni publication Play.
+
+## 0.2.0 — Retour test utilisateur
+Parcours match réorganisé : modes analyse vidéo/direct, lecteur Media3 avec TextureView et contrôles intégrés, boutons d'action immédiats, attribution facultative à l'équipe, ajout de joueur depuis le match, confirmation d'enregistrement et export de toutes les actions. Une action vidéo non synchronisée conserve son timestamp vidéo. Toutes les chaînes ajoutées sont traduites dans les 10 langues existantes. VersionCode 2, mêmes applicationId/flavors. Le test utilisateur de l'APK 0.1.0 a montré un lecteur noir/commandes flottantes et un blocage à la sélection d'un joueur ; la correction doit être confirmée sur Android réel après CI.

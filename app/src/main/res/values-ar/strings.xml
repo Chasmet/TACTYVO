@@ -72,4 +72,17 @@
 <string name="play_store">التحديثات عبر Google Play</string>
 <string name="season">عرض الموسم (قريبًا)</string>
 <string name="video_consent">لدي إذن لاستخدام هذا الفيديو.</string>
+<string name="mode_video">تحليل الفيديو</string>
+<string name="mode_live">مباراة مباشرة</string>
+<string name="whole_team">الفريق بالكامل (دون لاعب)</string>
+<string name="tap_action">اضغط على إجراء لتسجيله</string>
+<string name="video_intro">استورد فيديو المباراة وحدد اللحظة ثم اضغط على إجراء.</string>
+<string name="video_loading">جارٍ تحميل الفيديو…</string>
+<string name="replace_video">تغيير</string>
+<string name="video_ready">الفيديو جاهز: اضغط على إجراء في اللحظة المناسبة.</string>
+<string name="video_failed">تعذر تشغيل الفيديو. جرّب ملفًا آخر.</string>
+<string name="kickoff_optional">مزامنة بداية المباراة</string>
+<string name="sync_saved">تمت مزامنة البداية.</string>
+<string name="action_saved">تم تسجيل الإجراء</string>
+<string name="all_actions">جميع الإجراءات</string>
 </resources>

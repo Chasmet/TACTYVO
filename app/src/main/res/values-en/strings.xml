@@ -72,4 +72,17 @@
 <string name="play_store">Updates via Google Play</string>
 <string name="season">Season offer (coming soon)</string>
 <string name="video_consent">I have permission to use this video.</string>
+<string name="mode_video">Video analysis</string>
+<string name="mode_live">Live match</string>
+<string name="whole_team">Whole team (no player)</string>
+<string name="tap_action">Tap an action to record it</string>
+<string name="video_intro">Import a match video, find the moment, then tap an action.</string>
+<string name="video_loading">Loading video…</string>
+<string name="replace_video">Replace</string>
+<string name="video_ready">Video ready: tap an action at the right moment.</string>
+<string name="video_failed">Cannot play video. Try another file.</string>
+<string name="kickoff_optional">Set kickoff</string>
+<string name="sync_saved">Kickoff synced.</string>
+<string name="action_saved">Action recorded</string>
+<string name="all_actions">All actions</string>
 </resources>
