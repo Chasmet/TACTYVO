@@ -16,7 +16,7 @@ final class VideoExportStorage {
         metadata.put(MediaStore.Video.Media.MIME_TYPE,"video/mp4");
         metadata.put(MediaStore.Video.Media.RELATIVE_PATH,Environment.DIRECTORY_MOVIES+"/TACTYVO");
         metadata.put(MediaStore.Video.Media.IS_PENDING,1);
-        Uri uri=resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,metadata);
+        Uri uri=resolver.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),metadata);
         if(uri==null)throw new IOException("Unable to create video");
         try{
             copyTo(resolver,file,uri);
