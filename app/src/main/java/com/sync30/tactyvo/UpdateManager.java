@@ -4,11 +4,12 @@ import android.content.*;
 import android.content.pm.*;
 import android.net.Uri;
 import android.os.*;
+import android.widget.Toast;
+import android.util.Base64;
 import androidx.core.content.FileProvider;
 import org.json.*;
 import java.io.*;
 import java.net.*;
-import java.security.*;
 import java.util.*;
 
 final class UpdateManager {
