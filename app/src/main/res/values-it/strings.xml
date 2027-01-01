@@ -109,4 +109,22 @@
 <string name="sync_saved">Calcio d’inizio sincronizzato.</string>
 <string name="action_saved">Azione registrata</string>
 <string name="all_actions">Tutte le azioni</string>
+<string name="recent_matches">Le mie partite</string>
+<string name="import_match">Importa una partita</string>
+<string name="home_subtitle">Scegli un video per creare gli highlights.</string>
+<string name="more">Altro</string>
+<string name="rename_match">Rinomina partita</string>
+<string name="mark_action">Segna un’azione</string>
+<string name="action_at">Azione a</string>
+<string name="actions_short">Azioni</string>
+<string name="my_team">La mia squadra</string>
+<string name="untitled_match">Partita video</string>
+<string name="undo">Annulla</string>
+<string name="duplicate_action">Questa azione è già registrata in questo momento.</string>
+<string name="optional_name">Nome (facoltativo)</string>
+<string name="clip_duration">Durata delle clip</string>
+<string name="create_video">Crea video</string>
+<string name="no_matches_yet">Nessuna partita per ora.</string>
+<string name="mark_hint">Segna i momenti importanti durante la riproduzione.</string>
+<string name="choose_summary">Scegli le azioni da unire</string>
 </resources>

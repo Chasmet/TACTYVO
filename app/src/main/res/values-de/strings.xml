@@ -109,4 +109,22 @@
 <string name="sync_saved">Anstoß synchronisiert.</string>
 <string name="action_saved">Aktion erfasst</string>
 <string name="all_actions">Alle Aktionen</string>
+<string name="recent_matches">Meine Spiele</string>
+<string name="import_match">Spiel importieren</string>
+<string name="home_subtitle">Wähle ein Video, um die besten Szenen zu erstellen.</string>
+<string name="more">Mehr</string>
+<string name="rename_match">Spiel umbenennen</string>
+<string name="mark_action">Aktion markieren</string>
+<string name="action_at">Aktion bei</string>
+<string name="actions_short">Aktionen</string>
+<string name="my_team">Mein Team</string>
+<string name="untitled_match">Videospiel</string>
+<string name="undo">Rückgängig</string>
+<string name="duplicate_action">Diese Aktion ist zu diesem Zeitpunkt bereits gespeichert.</string>
+<string name="optional_name">Name (optional)</string>
+<string name="clip_duration">Cliplänge</string>
+<string name="create_video">Video erstellen</string>
+<string name="no_matches_yet">Noch keine Spiele.</string>
+<string name="mark_hint">Markiere wichtige Momente während der Wiedergabe.</string>
+<string name="choose_summary">Aktionen zum Zusammenführen wählen</string>
 </resources>

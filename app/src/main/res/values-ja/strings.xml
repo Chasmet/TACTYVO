@@ -109,4 +109,22 @@
 <string name="sync_saved">キックオフを同期しました。</string>
 <string name="action_saved">記録しました</string>
 <string name="all_actions">すべての操作</string>
+<string name="recent_matches">マイ試合</string>
+<string name="import_match">試合を読み込む</string>
+<string name="home_subtitle">動画を選んで試合のハイライトを作成します。</string>
+<string name="more">その他</string>
+<string name="rename_match">試合名を変更</string>
+<string name="mark_action">プレーを記録</string>
+<string name="action_at">記録位置</string>
+<string name="actions_short">プレー</string>
+<string name="my_team">マイチーム</string>
+<string name="untitled_match">試合動画</string>
+<string name="undo">元に戻す</string>
+<string name="duplicate_action">この時刻にはすでにプレーが記録されています。</string>
+<string name="optional_name">名前（任意）</string>
+<string name="clip_duration">クリップの長さ</string>
+<string name="create_video">動画を作成</string>
+<string name="no_matches_yet">まだ試合がありません。</string>
+<string name="mark_hint">再生中に重要な場面を記録してください。</string>
+<string name="choose_summary">まとめるプレーを選択</string>
 </resources>

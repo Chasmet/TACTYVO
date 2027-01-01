@@ -109,4 +109,22 @@
 <string name="sync_saved">Inicio sincronizado.</string>
 <string name="action_saved">Acción registrada</string>
 <string name="all_actions">Todas las acciones</string>
+<string name="recent_matches">Mis partidos</string>
+<string name="import_match">Importar partido</string>
+<string name="home_subtitle">Elige un vídeo para crear las mejores jugadas.</string>
+<string name="more">Más</string>
+<string name="rename_match">Renombrar partido</string>
+<string name="mark_action">Marcar acción</string>
+<string name="action_at">Acción en</string>
+<string name="actions_short">Acciones</string>
+<string name="my_team">Mi equipo</string>
+<string name="untitled_match">Partido en vídeo</string>
+<string name="undo">Deshacer</string>
+<string name="duplicate_action">Esta acción ya está registrada en este instante.</string>
+<string name="optional_name">Nombre (opcional)</string>
+<string name="clip_duration">Duración de los clips</string>
+<string name="create_video">Crear vídeo</string>
+<string name="no_matches_yet">Todavía no hay partidos.</string>
+<string name="mark_hint">Marca los momentos importantes durante la reproducción.</string>
+<string name="choose_summary">Elegir acciones para reunir</string>
 </resources>

@@ -109,4 +109,22 @@
 <string name="sync_saved">Coup d’envoi synchronisé.</string>
 <string name="action_saved">Action enregistrée</string>
 <string name="all_actions">Toutes les actions</string>
+<string name="recent_matches">Mes matchs</string>
+<string name="import_match">Importer un match</string>
+<string name="home_subtitle">Choisis une vidéo pour créer les meilleurs moments du match.</string>
+<string name="more">Plus</string>
+<string name="rename_match">Renommer le match</string>
+<string name="mark_action">Marquer une action</string>
+<string name="action_at">Action à</string>
+<string name="actions_short">Actions</string>
+<string name="my_team">Mon équipe</string>
+<string name="untitled_match">Match vidéo</string>
+<string name="undo">Annuler</string>
+<string name="duplicate_action">Cette action est déjà enregistrée à cet instant.</string>
+<string name="optional_name">Nom (facultatif)</string>
+<string name="clip_duration">Durée des extraits</string>
+<string name="create_video">Créer la vidéo</string>
+<string name="no_matches_yet">Aucun match pour le moment.</string>
+<string name="mark_hint">Marque les moments importants pendant la lecture.</string>
+<string name="choose_summary">Sélectionner les actions à réunir</string>
 </resources>

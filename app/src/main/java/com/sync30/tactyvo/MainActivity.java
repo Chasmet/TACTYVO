@@ -3,6 +3,12 @@ package com.sync30.tactyvo;
 import android.app.*;
 import android.content.*;
 import android.content.res.Configuration;
+import android.content.res.ColorStateList;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.text.TextUtils;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -25,13 +31,15 @@ import java.util.*;
 
 @UnstableApi
 public class MainActivity extends Activity {
-    private final int BG=Color.rgb(11,23,34), CARD=Color.rgb(24,42,55), MUTED=Color.rgb(172,189,202), GREEN=Color.rgb(97,228,155), TEXT=Color.rgb(245,248,250);
+    private final int BG=Color.rgb(247,249,248), CARD=Color.WHITE, MUTED=Color.rgb(91,106,100), GREEN=Color.rgb(8,117,86), TEXT=Color.rgb(19,35,29), LINE=Color.rgb(223,232,226), SOFT=Color.rgb(231,241,235);
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final String[] actionKeys={"goal","assist","pass","shot","tackle","save_action","interception","dribble","foul","custom"};
     private final String[] langCodes={"fr","en","es","pt","it","de","ar","ja","zh","ko"};
     private final String[] langNames={"Français","English","Español","Português","Italiano","Deutsch","العربية","日本語","中文","한국어"};
     private LinearLayout root,body,eventList;
-    private SeekBar seekBar; private TextView videoTime,videoStatus,lastAction; private Button playButton,playerChoice;
+    private SeekBar seekBar; private TextView videoTime,videoStatus,lastAction; private Button playButton,playerChoice,markButton,summaryButton,historyButton,undoButton;
+    private Dialog markSheet;
+    private String summaryFilter=MatchEventPolicy.ALL;
     private boolean seeking=false,liveMode=false; private int matchStep=0;
     private ScrollView scroll;
     private JSONObject data, activeMatch;
@@ -51,7 +59,7 @@ public class MainActivity extends Activity {
         if(clock!=null&&activeMatch!=null)clock.setText(format(elapsed(activeMatch)));
         if(videoReady&&video!=null&&seekBar!=null&&videoTime!=null&&!seeking){
             long pos=video.getCurrentPosition();seekBar.setProgress((int)Math.min(Integer.MAX_VALUE,pos));videoTime.setText(format(pos)+" / "+format(video.getDuration()));
-            if(playButton!=null)playButton.setText(t(video.isPlaying()?"pause":"play_video"));
+            if(playButton!=null){playButton.setText(video.isPlaying()?"Ⅱ":"▶");playButton.setContentDescription(t(video.isPlaying()?"pause":"play_video"));}
         }
         handler.postDelayed(this,250);
     }};
@@ -61,7 +69,7 @@ public class MainActivity extends Activity {
         super.attachBaseContext(base.createConfigurationContext(c));
     }
     @Override protected void onCreate(Bundle state){super.onCreate(state);load();updater=new UpdateManager(this);show(0);handler.post(ticker);}
-    @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);if(transformer!=null){transformer.cancel();if(exportFile!=null)exportFile.delete();}if(exportDialog!=null)exportDialog.dismiss();captureVideo();releaseVideo();super.onDestroy();}
+    @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);if(transformer!=null){transformer.cancel();if(exportFile!=null)exportFile.delete();}if(exportDialog!=null)exportDialog.dismiss();if(markSheet!=null){markSheet.setOnDismissListener(null);markSheet.dismiss();}captureVideo();releaseVideo();super.onDestroy();}
     @Override protected void onResume(){super.onResume();if(updater!=null&&BuildConfig.DIRECT&&prefs().getBoolean("auto_update",false)&&!directAutoChecked){directAutoChecked=true;checkUpdate(false);}}
     @Override protected void onPause(){super.onPause();captureVideo();if(video!=null)video.pause();}
     private android.content.SharedPreferences prefs(){return getSharedPreferences("prefs",MODE_PRIVATE);}
@@ -85,41 +93,74 @@ public class MainActivity extends Activity {
     private TextView label(String text,int size,int color,boolean bold){TextView v=new TextView(this);v.setText(text);v.setTextColor(color);v.setTextSize(size);if(bold)v.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return v;}
     private void add(LinearLayout l,View v){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(0,dp(5),0,dp(5));l.addView(v,p);}
     private void weight(LinearLayout l,View v){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),dp(3),dp(3),dp(3));l.addView(v,p);}
-    private Button btn(String text,Runnable run,boolean primary){Button b=new Button(this);b.setText(text);b.setTextColor(primary?BG:TEXT);b.setTextSize(15);b.setAllCaps(false);b.setMinHeight(dp(48));b.setPadding(dp(9),dp(9),dp(9),dp(9));b.setBackground(bg(primary?GREEN:CARD,12));b.setOnClickListener(v->run.run());return b;}
-    private LinearLayout panel(){LinearLayout p=column();p.setBackground(bg(CARD,16));p.setPadding(dp(15),dp(12),dp(15),dp(12));return p;}
-    private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
-    private void show(int page){
-        captureVideo();releaseVideo();clock=null;updateText=null;seekBar=null;videoTime=null;videoStatus=null;playButton=null;playerChoice=null;lastAction=null;eventList=null;seeking=false;screen=page;
-        root=column();root.setBackgroundColor(BG);root.setPadding(dp(16),dp(4),dp(16),dp(4));root.setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
-        if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets a=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(dp(16)+a.left,dp(4)+a.top,dp(16)+a.right,dp(4)+a.bottom);return insets;});
-        LinearLayout brand=row();TextView logo=label("TACTYVO",25,GREEN,true);brand.addView(logo,new LinearLayout.LayoutParams(0,-2,1));brand.addView(label(t("offline"),11,MUTED,false));if(page!=4)add(root,brand);
-        scroll=new ScrollView(this);scroll.setFillViewport(true);body=column();body.setPadding(0,dp(6),0,dp(8));scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        if(page!=4){LinearLayout nav=row();String[] labels={"matches","teams","stats_short","settings"};for(int i=0;i<labels.length;i++){final int index=i;Button b=btn(t(labels[i]),()->show(index),page==i);b.setTextSize(12);weight(nav,b);}root.addView(nav);}
-        setContentView(root);root.requestApplyInsets();
-        if(page==0)matches();else if(page==1)teams();else if(page==2)stats();else if(page==3)settings();else if(page==4&&activeMatch!=null)match();else show(0);
+    private GradientDrawable outlined(int color,int radius,int border){GradientDrawable d=bg(color,radius);d.setStroke(dp(1),border);return d;}
+    private Button btn(String text,Runnable run,boolean primary){
+        Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        b.setTextColor(primary?Color.WHITE:TEXT);b.setTextSize(15);b.setMinHeight(dp(48));b.setMinimumHeight(dp(48));b.setMinWidth(0);b.setMinimumWidth(0);
+        b.setPadding(dp(13),dp(8),dp(13),dp(8));b.setStateListAnimator(null);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(primary?0x33FFFFFF:0x16087556),primary?bg(GREEN,13):outlined(CARD,13,LINE),null));
+        b.setOnClickListener(v->run.run());return b;
     }
+    private Button iconBtn(String symbol,String description,Runnable run){
+        Button b=btn(symbol,run,false);b.setTextSize(23);b.setContentDescription(description);b.setPadding(dp(10),0,dp(10),0);b.setMinHeight(dp(44));b.setMinimumHeight(dp(44));return b;
+    }
+    private LinearLayout panel(){LinearLayout p=column();p.setBackground(outlined(CARD,16,LINE));p.setPadding(dp(15),dp(13),dp(15),dp(13));return p;}
+    private void toast(String text){Toast.makeText(this,text,Toast.LENGTH_SHORT).show();}
+    private void enabled(Button b,boolean enable){if(b!=null){b.setEnabled(enable);b.setAlpha(enable?1f:.46f);}}
+    private void show(int page){
+        captureVideo();releaseVideo();clock=null;updateText=null;seekBar=null;videoTime=null;videoStatus=null;playButton=null;playerChoice=null;lastAction=null;eventList=null;markButton=null;summaryButton=null;historyButton=null;undoButton=null;seeking=false;screen=page;
+        root=column();root.setBackgroundColor(BG);root.setPadding(dp(16),dp(6),dp(16),dp(8));root.setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
+        if(Build.VERSION.SDK_INT>=30)root.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets a=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(dp(16)+a.left,dp(6)+a.top,dp(16)+a.right,dp(8)+a.bottom);return insets;});
+        if(page==4&&activeMatch!=null&&matchStep==1){
+            body=column();root.addView(body,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);root.requestApplyInsets();editor();return;
+        }
+        LinearLayout head=row();
+        if(page==0){
+            TextView wordmark=label("TACTYVO",27,GREEN,true);head.addView(wordmark,new LinearLayout.LayoutParams(0,-2,1));
+            Button more=iconBtn("⋯",t("more"),()->{});more.setOnClickListener(v->homeMenu(more));head.addView(more,new LinearLayout.LayoutParams(dp(48),dp(44)));
+        }else{
+            Button back=iconBtn("‹",t("back"),()->{if(page==4)goStep(1);else show(0);});head.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));
+            TextView title=label(page==4?matchTitle(activeMatch):"TACTYVO",20,TEXT,true);title.setSingleLine(true);title.setEllipsize(TextUtils.TruncateAt.END);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(10),0,0,0);head.addView(title,lp);
+        }
+        add(root,head);
+        scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);body=column();body.setPadding(0,dp(8),0,dp(12));scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        setContentView(root);root.requestApplyInsets();
+        if(page==0)matches();else if(page==1)teams();else if(page==2)stats();else if(page==3)settings();else if(page==4&&activeMatch!=null){if(matchStep==0)matchPlayers();else if(matchStep==2)matchSummary();else if(matchStep==3)matchHistory();else goStep(1);}else show(0);
+    }
+    private void homeMenu(View anchor){
+        PopupMenu menu=new PopupMenu(this,anchor);menu.getMenu().add(0,1,0,t("mode_live"));menu.getMenu().add(0,2,1,t("teams"));menu.getMenu().add(0,3,2,t("stats"));menu.getMenu().add(0,4,3,t("settings"));
+        menu.setOnMenuItemClickListener(i->{switch(i.getItemId()){case 1:newMatch();break;case 2:show(1);break;case 3:show(2);break;case 4:show(3);break;}return true;});menu.show();
+    }
+    private String matchTitle(JSONObject m){
+        String title=m.optString("title");if(!title.isEmpty())return title;
+        JSONObject tm=team(m);String opponent=m.optString("opponent");return (tm==null?t("untitled_match"):tm.optString("name"))+(opponent.isEmpty()?"":" vs "+opponent);
+    }
+
     private void heading(String key){add(body,label(t(key),26,TEXT,true));}
     private void matches(){
-        heading("matches");
-        LinearLayout intro=panel();add(intro,label(t("home_hint"),16,TEXT,false));add(intro,btn("+  "+t("new_match"),this::newMatch,true));add(body,intro);
-        JSONArray a=arr(data,"matches");
+        add(body,label(t("mode_video"),30,TEXT,true));
+        TextView sub=label(t("home_subtitle"),15,MUTED,false);sub.setLineSpacing(dp(2),1);add(body,sub);
+        Button create=btn("+  "+t("import_match"),()->pickVideo(true),true);create.setTextSize(19);LinearLayout.LayoutParams giant=new LinearLayout.LayoutParams(-1,dp(66));giant.setMargins(0,dp(14),0,dp(24));body.addView(create,giant);
+        add(body,label(t("recent_matches"),21,TEXT,true));JSONArray a=arr(data,"matches");
+        if(a.length()==0)add(body,label(t("no_matches_yet"),15,MUTED,false));
         for(int i=a.length()-1;i>=0;i--){
-            JSONObject m=obj(a,i);JSONObject tm=team(m);LinearLayout card=panel();
-            add(card,label((tm==null?"—":tm.optString("name"))+"  vs  "+m.optString("opponent"),19,TEXT,true));
-            add(card,label(m.optString("date")+"  •  "+arr(m,"events").length()+" "+t("events"),13,MUTED,false));
-            add(card,btn(t("open_match"),()->openMatch(m),true));add(body,card);
+            JSONObject m=obj(a,i);LinearLayout card=panel();LinearLayout entry=row();
+            TextView icon=label(m.optString("video").isEmpty()?"◉":"▶",21,GREEN,true);icon.setGravity(Gravity.CENTER);icon.setBackground(bg(SOFT,13));entry.addView(icon,new LinearLayout.LayoutParams(dp(50),dp(50)));
+            LinearLayout words=column();TextView title=label(matchTitle(m),17,TEXT,true);title.setSingleLine(true);title.setEllipsize(TextUtils.TruncateAt.END);words.addView(title);
+            TextView detail=label(m.optString("date")+"  ·  "+arr(m,"events").length()+" "+t("actions_short"),13,MUTED,false);words.addView(detail);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(12),0,dp(8),0);entry.addView(words,lp);entry.addView(label("›",24,MUTED,false));card.addView(entry);card.setContentDescription(t("open_match")+" : "+matchTitle(m));card.setOnClickListener(v->openMatch(m));add(body,card);
         }
     }
     private void openMatch(JSONObject m){
-        activeMatch=m;selectedPlayer=-1;matchStep=roster(m).length()==0?0:1;liveMode=false;videoPosition=m.optLong("lastPos");show(4);
+        captureVideo();releaseVideo();activeMatch=m;selectedPlayer=-2;matchStep=1;summaryFilter=MatchEventPolicy.ALL;liveMode=m.optString("video").isEmpty();videoPosition=m.optLong("lastPos");show(4);
     }
-    @Override public void onBackPressed(){if(screen!=0){show(0);}else super.onBackPressed();}
+    @Override public void onBackPressed(){if(screen==4&&matchStep!=1)goStep(1);else if(screen!=0)show(0);else super.onBackPressed();}
 
     private EditText input(String hint,int type){EditText e=new EditText(this);e.setHint(hint);e.setTextColor(TEXT);e.setHintTextColor(MUTED);e.setInputType(type);e.setSingleLine(true);return e;}
     private void stringDialog(String title,String hint,String value,java.util.function.Consumer<String> saveAction){EditText e=input(hint,1);e.setText(value);LinearLayout l=column();l.setPadding(dp(20),0,dp(20),0);add(l,e);AlertDialog d=new AlertDialog.Builder(this).setTitle(title).setView(l).setNegativeButton(t("cancel"),null).setPositiveButton(t("save"),null).create();d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{String s=e.getText().toString().trim();if(s.isEmpty()){e.setError(t("name"));return;}saveAction.accept(s);d.dismiss();}));d.show();}
     private void newTeam(){stringDialog(t("new_team"),t("team_name"),"",s->{JSONObject tm=new JSONObject();put(tm,"id",uid());put(tm,"name",s);put(tm,"players",new JSONArray());arr(data,"teams").put(tm);save();show(1);});}
     private void teams(){heading("teams");add(body,btn("+  "+t("new_team"),this::newTeam,true));JSONArray a=arr(data,"teams");if(a.length()==0)add(body,label(t("empty_teams"),16,MUTED,false));for(int i=0;i<a.length();i++){JSONObject tm=obj(a,i);LinearLayout p=panel();add(p,label(tm.optString("name"),22,TEXT,true));JSONArray players=arr(tm,"players");for(int k=0;k<players.length();k++){JSONObject player=obj(players,k);LinearLayout l=row();TextView n=label(playerLabel(player),16,TEXT,true);l.addView(n,new LinearLayout.LayoutParams(0,-2,1));l.addView(btn(t("edit"),()->playerDialog(tm,player),false));add(p,l);}add(p,btn("+  "+t("add_player"),()->playerDialog(tm,null),true));add(body,p);}}
-    private void playerDialog(JSONObject tm,JSONObject existing){LinearLayout l=column();l.setPadding(dp(20),0,dp(20),0);EditText n=input(t("name"),1),number=input(t("number"),2);if(existing!=null){n.setText(existing.optString("name"));number.setText(existing.optString("number"));}add(l,n);add(l,number);AlertDialog d=new AlertDialog.Builder(this).setTitle(t("player")).setView(l).setNegativeButton(t("cancel"),null).setPositiveButton(t("save"),null).create();d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{String name=n.getText().toString().trim(),no=number.getText().toString().trim();if(name.isEmpty()||no.isEmpty()){n.setError(t("name"));return;}JSONObject p=existing==null?new JSONObject():existing;if(existing==null){put(p,"id",uid());arr(tm,"players").put(p);}put(p,"name",name);put(p,"number",no);save();d.dismiss();if(screen==4)show(4);else show(1);}));d.show();}
+    private void playerDialog(JSONObject tm,JSONObject existing){LinearLayout l=column();l.setPadding(dp(20),0,dp(20),0);EditText n=input(t("optional_name"),1),number=input(t("number"),2);if(existing!=null){n.setText(existing.optString("name"));number.setText(existing.optString("number"));}add(l,n);add(l,number);AlertDialog d=new AlertDialog.Builder(this).setTitle(t("player")).setView(l).setNegativeButton(t("cancel"),null).setPositiveButton(t("save"),null).create();d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{String name=n.getText().toString().trim(),no=number.getText().toString().trim();if(no.isEmpty()){number.setError(t("number"));return;}JSONObject p=existing==null?new JSONObject():existing;if(existing==null){put(p,"id",uid());arr(tm,"players").put(p);}put(p,"name",name);put(p,"number",no);save();d.dismiss();if(screen==4)show(4);else show(1);}));d.show();}
     private Spinner spinner(List<String> labels){Spinner sp=new Spinner(this);ArrayAdapter<String> a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);sp.setAdapter(a);sp.setMinimumHeight(dp(48));return sp;}
     private void newMatch(){
         JSONArray a=arr(data,"teams");List<String> names=new ArrayList<>();for(int i=0;i<a.length();i++)names.add(obj(a,i).optString("name"));
@@ -143,29 +184,48 @@ public class MainActivity extends Activity {
     private String format(long ms){long s=Math.max(0,ms/1000);return String.format(Locale.ROOT,"%02d:%02d",s/60,s%60);}
     private void switchClock(){if(activeMatch.optLong("running")>0){put(activeMatch,"base",elapsed(activeMatch));put(activeMatch,"running",0);}else put(activeMatch,"running",System.currentTimeMillis());save();}
     private void goStep(int step){matchStep=step;show(4);}
-    private void match(){
-        JSONObject m=activeMatch;JSONObject tm=team(m);
-        LinearLayout head=row();head.addView(btn("‹ "+t("back"),()->show(0),false));TextView matchLabel=label((tm==null?"—":tm.optString("name"))+" vs "+m.optString("opponent"),20,TEXT,true);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(10),0,0,0);head.addView(matchLabel,lp);root.addView(head,0,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout steps=row();String[] stepKeys={"players","analyse","summary"};for(int i=0;i<3;i++){final int step=i;Button b=btn(t(stepKeys[i]),()->goStep(step),matchStep==i);b.setTextSize(14);weight(steps,b);}root.addView(steps,1,new LinearLayout.LayoutParams(-1,-2));
-        if(matchStep==0){matchPlayers();return;}
-        if(matchStep==2){matchSummary();return;}
-        LinearLayout modes=row();weight(modes,btn(t("mode_video"),()->{liveMode=false;show(4);},!liveMode));weight(modes,btn(t("mode_live"),()->{liveMode=true;show(4);},liveMode));add(body,modes);
-        
+    private void editor(){
+        LinearLayout head=row();Button back=iconBtn("‹",t("back"),()->show(0));head.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        LinearLayout name=column();TextView title=label(matchTitle(activeMatch),20,TEXT,true);title.setSingleLine(true);title.setEllipsize(TextUtils.TruncateAt.END);name.addView(title);
+        TextView mode=label(t(liveMode?"mode_live":"mode_video"),12,MUTED,false);name.addView(mode);
+        LinearLayout.LayoutParams nl=new LinearLayout.LayoutParams(0,-2,1);nl.setMargins(dp(10),0,dp(6),0);head.addView(name,nl);
+        Button more=iconBtn("⋯",t("more"),()->{});more.setOnClickListener(v->editorMenu(more));head.addView(more,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        add(body,head);
         if(liveMode)livePanel();else videoPanel();
-        actionPanel();
-        if(liveMode||!m.optString("video").isEmpty()){
-            add(body,btn(t("summary")+"  ›",()->goStep(2),true));
-            add(body,label(t("events"),18,TEXT,true));eventList=column();add(body,eventList);refreshEvents();
-        }
+        LinearLayout feedback=row();lastAction=label("",13,MUTED,false);lastAction.setMaxLines(1);lastAction.setEllipsize(TextUtils.TruncateAt.END);feedback.addView(lastAction,new LinearLayout.LayoutParams(0,-2,1));
+        undoButton=btn(t("undo"),()->undoLast(),false);undoButton.setTextSize(12);undoButton.setMinimumHeight(dp(38));undoButton.setMinHeight(dp(38));feedback.addView(undoButton);add(body,feedback);
+        markButton=btn("+  "+t("mark_action"),this::openMarkSheet,true);markButton.setTextSize(18);body.addView(markButton,new LinearLayout.LayoutParams(-1,dp(56)));
+        LinearLayout foot=row();historyButton=btn(t("actions_short"),()->goStep(3),false);weight(foot,historyButton);
+        summaryButton=btn(t("summary")+"  ›",()->goStep(2),false);weight(foot,summaryButton);add(body,foot);
+        updateLastAction();enabled(markButton,liveMode||videoReady);
     }
+    private void editorMenu(View anchor){
+        PopupMenu menu=new PopupMenu(this,anchor);menu.getMenu().add(0,1,0,t("rename_match"));menu.getMenu().add(0,2,1,t("players"));menu.getMenu().add(0,3,2,t(liveMode?"mode_video":"mode_live"));menu.getMenu().add(0,4,3,t(activeMatch.optString("video").isEmpty()?"import_video":"replace_video"));
+        if(!liveMode&&hasLiveEvents())menu.getMenu().add(0,5,4,t("sync_live"));
+        menu.getMenu().add(0,6,5,t("export_csv"));menu.getMenu().add(0,7,6,t("export_json"));
+        menu.setOnMenuItemClickListener(i->{switch(i.getItemId()){
+            case 1:stringDialog(t("rename_match"),t("name"),matchTitle(activeMatch),name->{put(activeMatch,"title",name);save();show(4);});break;
+            case 2:goStep(0);break;
+            case 3:liveMode=!liveMode;show(4);break;
+            case 4:importVideo();break;
+            case 5:syncDialog();break;
+            case 6:exportData(false);break;
+            case 7:exportData(true);break;
+        }return true;});menu.show();
+    }
+    private void undoLast(){
+        JSONArray a=arr(activeMatch,"events");if(a.length()==0)return;
+        a.remove(a.length()-1);save();updateLastAction();
+    }
+
     private void matchPlayers(){
-        add(body,label(t("players_hint"),16,MUTED,false));JSONObject tm=team(activeMatch);JSONArray players=roster(activeMatch);
+        heading("players");JSONObject tm=team(activeMatch);JSONArray players=roster(activeMatch);
         if(tm==null){add(body,btn(t("teams"),()->show(1),true));return;}
         for(int i=0;i<players.length();i++){
             JSONObject p=obj(players,i);LinearLayout card=panel();LinearLayout r=row();TextView name=label(playerLabel(p),18,TEXT,true);r.addView(name,new LinearLayout.LayoutParams(0,-2,1));r.addView(btn(t("edit"),()->playerDialog(tm,p),false));add(card,r);add(body,card);
         }
         add(body,btn("+  "+t("add_player"),()->playerDialog(tm,null),true));
-        add(body,btn(t("continue_analysis")+"  ›",()->goStep(1),true));
+        
     }
     private void halfSelector(LinearLayout parent,Button cb){
         LinearLayout r=row();Button h1=btn(t("half")+" 1",()->chooseHalf(1),activeMatch.optInt("half",1)==1);
@@ -176,25 +236,28 @@ public class MainActivity extends Activity {
         put(activeMatch,"half",h);put(activeMatch,"base",0);put(activeMatch,"running",0);save();show(4);
     }
     private void livePanel(){
-        LinearLayout timer=panel();add(timer,label(t("live_hint"),14,MUTED,false));add(timer,label(t("match_clock"),16,TEXT,true));
-        clock=label(format(elapsed(activeMatch)),44,GREEN,true);clock.setGravity(Gravity.CENTER);add(timer,clock);halfSelector(timer,null);
-        Button cb=btn(activeMatch.optLong("running")>0?t("pause"):t("start"),()->{},true);cb.setOnClickListener(v->{switchClock();cb.setText(t(activeMatch.optLong("running")>0?"pause":"resume"));});add(timer,cb);add(body,timer);
+        LinearLayout timer=panel();timer.setGravity(Gravity.CENTER);body.addView(timer,new LinearLayout.LayoutParams(-1,0,1));
+        add(timer,label(t("match_clock"),18,MUTED,true));clock=label(format(elapsed(activeMatch)),58,GREEN,true);clock.setGravity(Gravity.CENTER);add(timer,clock);halfSelector(timer,null);
+        Button cb=btn(activeMatch.optLong("running")>0?t("pause"):t("start"),()->{},true);cb.setOnClickListener(v->{switchClock();cb.setText(t(activeMatch.optLong("running")>0?"pause":"resume"));});add(timer,cb);
     }
     private void videoPanel(){
-        JSONObject m=activeMatch;LinearLayout p=panel();
+        JSONObject m=activeMatch;
         if(m.optString("video").isEmpty()){
-            add(p,label(t("video_hint"),15,TEXT,false));add(p,btn(t("import_video"),this::importVideo,true));add(body,p);return;
+            LinearLayout p=panel();p.setGravity(Gravity.CENTER);add(p,label(t("need_video"),16,MUTED,false));add(p,btn(t("import_video"),this::importVideo,true));body.addView(p,new LinearLayout.LayoutParams(-1,0,1));return;
         }
-        playerView=(PlayerView)getLayoutInflater().inflate(R.layout.match_player,p,false);
-        int height=Math.max(dp(160),Math.min(dp(245),(getResources().getDisplayMetrics().widthPixels-dp(64))*9/16));
-        p.addView(playerView,new LinearLayout.LayoutParams(-1,height));
-        videoStatus=label(t("video_loading"),13,MUTED,false);add(p,videoStatus);
-        seekBar=new SeekBar(this);seekBar.setEnabled(false);add(p,seekBar);
-        LinearLayout position=row();videoTime=label("00:00 / 00:00",14,TEXT,true);position.addView(videoTime,new LinearLayout.LayoutParams(0,-2,1));Button replace=btn(t("replace_video"),this::importVideo,false);replace.setTextSize(12);position.addView(replace);add(p,position);
-        LinearLayout controls=row();Button back=btn("−5 s",()->seekBy(-5000),false);weight(controls,back);
-        playButton=btn(t("play_video"),()->{if(!videoReady||video==null)return;if(video.isPlaying())video.pause();else video.play();},true);weight(controls,playButton);
-        Button forward=btn("+5 s",()->seekBy(5000),false);weight(controls,forward);add(p,controls);
-        playButton.setEnabled(false);back.setEnabled(false);forward.setEnabled(false);
+        FrameLayout stage=new FrameLayout(this);stage.setBackground(bg(Color.BLACK,16));stage.setClipToOutline(true);
+        playerView=(PlayerView)getLayoutInflater().inflate(R.layout.match_player,stage,false);
+        stage.addView(playerView,new FrameLayout.LayoutParams(-1,-1));
+        videoStatus=label(t("video_loading"),14,Color.WHITE,true);videoStatus.setPadding(dp(12),dp(9),dp(12),dp(9));videoStatus.setBackground(bg(0xB0222925,12));FrameLayout.LayoutParams statusLp=new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER);stage.addView(videoStatus,statusLp);
+        body.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
+        playerView.setOnClickListener(v->toggleVideo());playerView.setContentDescription(t("mode_video"));
+        videoTime=label("00:00 / 00:00",14,TEXT,true);videoTime.setGravity(Gravity.CENTER);videoTime.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
+        seekBar=new SeekBar(this);seekBar.setEnabled(false);seekBar.setPadding(dp(5),0,dp(5),0);seekBar.setProgressTintList(ColorStateList.valueOf(GREEN));seekBar.setThumbTintList(ColorStateList.valueOf(GREEN));body.addView(seekBar,new LinearLayout.LayoutParams(-1,dp(30)));body.addView(videoTime,new LinearLayout.LayoutParams(-1,dp(23)));
+        LinearLayout controls=row();controls.setGravity(Gravity.CENTER);
+        Button back=btn("−5 s",()->seekBy(-5000),false);weight(controls,back);
+        playButton=btn("▶",this::toggleVideo,true);playButton.setTextSize(22);playButton.setContentDescription(t("play_video"));weight(controls,playButton);
+        Button forward=btn("+5 s",()->seekBy(5000),false);weight(controls,forward);
+        body.addView(controls,new LinearLayout.LayoutParams(-1,dp(54)));enabled(playButton,false);enabled(back,false);enabled(forward,false);
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar s){seeking=true;}public void onStopTrackingTouch(SeekBar s){if(videoReady&&video!=null)video.seekTo(s.getProgress());seeking=false;}
             public void onProgressChanged(SeekBar s,int progress,boolean user){if(user&&videoReady&&video!=null)videoTime.setText(format(progress)+" / "+format(video.getDuration()));}
@@ -206,17 +269,18 @@ public class MainActivity extends Activity {
                     if(video!=vv)return;
                     if(state==Player.STATE_READY||state==Player.STATE_ENDED){
                         long duration=vv.getDuration();videoReady=duration>0;
-                        if(videoReady){put(m,"duration",duration);save();seekBar.setMax((int)Math.min(duration,Integer.MAX_VALUE));seekBar.setEnabled(true);playButton.setEnabled(true);back.setEnabled(true);forward.setEnabled(true);videoStatus.setVisibility(View.GONE);}
+                        if(videoReady){put(m,"duration",duration);save();seekBar.setMax((int)Math.min(duration,Integer.MAX_VALUE));seekBar.setEnabled(true);enabled(playButton,true);enabled(back,true);enabled(forward,true);enabled(markButton,true);videoStatus.setVisibility(View.GONE);}
                     }else if(state==Player.STATE_BUFFERING&&!videoReady){videoStatus.setText(t("video_loading"));}
                 }
                 @Override public void onPlayerError(PlaybackException error){
-                    if(video!=vv)return;videoReady=false;videoStatus.setVisibility(View.VISIBLE);videoStatus.setText(t("video_error"));seekBar.setEnabled(false);playButton.setEnabled(false);back.setEnabled(false);forward.setEnabled(false);
+                    if(video!=vv)return;videoReady=false;videoStatus.setVisibility(View.VISIBLE);videoStatus.setText(t("video_error"));seekBar.setEnabled(false);enabled(playButton,false);enabled(back,false);enabled(forward,false);enabled(markButton,false);
                 }
             });
             vv.setMediaItem(MediaItem.fromUri(Uri.parse(m.optString("video"))),Math.max(0,m.optLong("lastPos",0)));vv.prepare();vv.setPlayWhenReady(false);
         }catch(Exception e){videoStatus.setText(t("video_error"));}
-        add(body,p);
     }
+    private void toggleVideo(){if(videoReady&&video!=null){if(video.isPlaying())video.pause();else{if(video.getPlaybackState()==Player.STATE_ENDED)video.seekTo(0);video.play();}}}
+
     private void seekBy(long delta){if(videoReady&&video!=null)video.seekTo(Math.max(0,Math.min(video.getDuration()-1,video.getCurrentPosition()+delta)));}
     private void releaseVideo(){
         videoReady=false;seeking=false;
@@ -224,84 +288,123 @@ public class MainActivity extends Activity {
         if(video!=null){ExoPlayer previous=video;video=null;previous.release();}
         seekBar=null;videoTime=null;videoStatus=null;playButton=null;
     }
-    private void actionPanel(){
-        JSONArray players=roster(activeMatch);if(!liveMode&&activeMatch.optString("video").isEmpty())return;
-        LinearLayout panel=panel();add(panel,label(t("select_player"),18,TEXT,true));
-        if(selectedPlayer==-1&&players.length()==1)selectedPlayer=0;
-        if(players.length()==0)selectedPlayer=-2;
-        if(selectedPlayer>=players.length())selectedPlayer=-1;
-        LinearLayout choiceRow=row();
-        playerChoice=btn(selectedPlayer==-2?t("whole_team")+"  ▾":selectedPlayer<0?t("select_player")+"  ▾":playerLabel(obj(players,selectedPlayer))+"  ▾",()->choosePlayer(players),true);
-        weight(choiceRow,playerChoice);
-        if(team(activeMatch)!=null)choiceRow.addView(btn("+ "+t("player"),()->{matchStep=0;show(4);playerDialog(team(activeMatch),null);},false));add(panel,choiceRow);
-        add(panel,label(t("tap_action"),15,MUTED,false));
-        for(int i=0;i<actionKeys.length;i+=3){
-            LinearLayout r=row();for(int k=i;k<Math.min(i+3,actionKeys.length);k++){String key=actionKeys[k];Button action=btn(t(key),()->recordAction(key),false);action.setBackground(bg(Color.rgb(38,63,78),10));action.setTextSize(13);weight(r,action);}
-            for(int k=Math.min(i+3,actionKeys.length);k<i+3;k++)weight(r,new View(this));add(panel,r);
-        }
-        lastAction=label("",15,GREEN,true);add(panel,lastAction);updateLastAction();add(body,panel);
-        if(!liveMode&&hasLiveEvents()){
-            Button sync=btn(t("sync_live"),()->{
-                if(!videoReady){toast(t("need_video"));return;}
-                LinearLayout l=column();l.setPadding(dp(20),0,dp(20),0);add(l,label(t("sync_hint"),16,TEXT,false));
-                Spinner half=spinner(Arrays.asList(t("half")+" 1",t("half")+" 2"));half.setSelection(activeMatch.optInt("half",1)-1);add(l,half);
-                new AlertDialog.Builder(this).setTitle(t("sync_live")).setView(l).setNegativeButton(t("cancel"),null).setPositiveButton(t("kickoff"),(d,w)->{
-                    if(!videoReady)return;put(activeMatch,"kick"+(half.getSelectedItemPosition()+1),video.getCurrentPosition());save();refreshEvents();toast(t("sync_done"));
-                }).show();
-            },false);add(body,sync);
-        }
-    }
     private boolean hasLiveEvents(){JSONArray a=arr(activeMatch,"events");for(int i=0;i<a.length();i++)if(obj(a,i).optLong("video",-1)<0)return true;return false;}
-    private void choosePlayer(JSONArray players){
-        List<String> names=new ArrayList<>();names.add(t("whole_team"));for(int i=0;i<players.length();i++)names.add(playerLabel(obj(players,i)));
-        new AlertDialog.Builder(this).setTitle(t("select_player")).setItems(names.toArray(new String[0]),(d,w)->{selectedPlayer=w==0?-2:w-1;if(playerChoice!=null)playerChoice.setText(names.get(w)+"  ▾");}).setNegativeButton(t("cancel"),null).show();
+    private void syncDialog(){
+        if(!videoReady||video==null){toast(t("need_video"));return;}video.pause();
+        final long at=video.getCurrentPosition();LinearLayout l=column();l.setPadding(dp(20),0,dp(20),0);add(l,label(t("sync_hint"),16,TEXT,false));Spinner half=spinner(Arrays.asList(t("half")+" 1",t("half")+" 2"));half.setSelection(activeMatch.optInt("half",1)-1);add(l,half);
+        new AlertDialog.Builder(this).setTitle(t("sync_live")).setView(l).setNegativeButton(t("cancel"),null).setPositiveButton(t("kickoff"),(d,w)->{put(activeMatch,"kick"+(half.getSelectedItemPosition()+1),at);save();toast(t("sync_done"));}).show();
     }
-    private void recordAction(String key){
-        JSONArray players=roster(activeMatch);
-        if(selectedPlayer==-1||selectedPlayer>=players.length()){choosePlayer(players);return;}
-        if(!liveMode&&!videoReady){toast(t("video_loading"));return;}
+    private String selectedName(){JSONArray a=roster(activeMatch);return selectedPlayer>=0&&selectedPlayer<a.length()?playerLabel(obj(a,selectedPlayer)):t("whole_team");}
+    private void choosePlayer(Button choice){
+        JSONArray players=roster(activeMatch);List<String> names=new ArrayList<>();names.add(t("whole_team"));for(int i=0;i<players.length();i++)names.add(playerLabel(obj(players,i)));
+        new AlertDialog.Builder(this).setTitle(t("select_player")).setItems(names.toArray(new String[0]),(d,w)->{selectedPlayer=w==0?-2:w-1;choice.setText(selectedName()+"  ▾");}).setNegativeButton(t("cancel"),null).show();
+    }
+    private void addQuickPlayer(Button choice){
+        JSONObject tm=team(activeMatch);if(tm==null)return;LinearLayout l=column();l.setPadding(dp(20),0,dp(20),0);
+        EditText number=input(t("number"),2),name=input(t("optional_name"),1);add(l,number);add(l,name);
+        AlertDialog d=new AlertDialog.Builder(this).setTitle(t("add_player")).setView(l).setNegativeButton(t("cancel"),null).setPositiveButton(t("save"),null).create();
+        d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{String no=number.getText().toString().trim();if(no.isEmpty()){number.setError(t("number"));return;}JSONArray a=arr(tm,"players");
+            for(int i=0;i<a.length();i++)if(no.equals(obj(a,i).optString("number"))){selectedPlayer=i;choice.setText(selectedName()+"  ▾");d.dismiss();return;}
+            JSONObject p=new JSONObject();put(p,"id",uid());put(p,"number",no);put(p,"name",name.getText().toString().trim());a.put(p);selectedPlayer=a.length()-1;save();choice.setText(selectedName()+"  ▾");d.dismiss();
+        }));d.show();
+    }
+    private void openMarkSheet(){
+        if(markSheet!=null&&markSheet.isShowing())return;
+        if(!liveMode&&(!videoReady||video==null)){toast(t("need_video"));return;}
         if(liveMode&&activeMatch.optLong("running")==0&&elapsed(activeMatch)==0){toast(t("start_clock_first"));return;}
-        if(!liveMode)video.pause();
-        if(key.equals("custom"))stringDialog(t("custom"),t("action"),"",s->tagAction(key,s));else tagAction(key,"");
+        final boolean isLive=liveMode, resume=!liveMode&&video.isPlaying();final ExoPlayer source=video;
+        final long at=isLive?elapsed(activeMatch):video.getCurrentPosition();if(!isLive)video.pause();
+        Dialog d=new Dialog(this);markSheet=d;LinearLayout sheet=column();sheet.setPadding(dp(20),dp(15),dp(20),dp(16));
+        GradientDrawable shape=new GradientDrawable();shape.setColor(CARD);float r=dp(24);shape.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});sheet.setBackground(shape);
+        LinearLayout title=row();TextView name=label(t("action_at")+" "+format(at),23,TEXT,true);title.addView(name,new LinearLayout.LayoutParams(0,-2,1));title.addView(iconBtn("×",t("cancel"),d::dismiss),new LinearLayout.LayoutParams(dp(42),dp(42)));add(sheet,title);
+        add(sheet,label(t("player"),13,MUTED,true));LinearLayout playerRow=row();Button choice=btn(selectedName()+"  ▾",()->{},false);choice.setOnClickListener(v->choosePlayer(choice));weight(playerRow,choice);
+        if(team(activeMatch)!=null)playerRow.addView(btn("+ "+t("player"),()->addQuickPlayer(choice),false));add(sheet,playerRow);
+        add(sheet,label(t("action"),13,MUTED,true));
+        for(int i=0;i<actionKeys.length;i+=3){LinearLayout row=row();for(int k=i;k<Math.min(i+3,actionKeys.length);k++){
+            String key=actionKeys[k];Button action=btn(t(key),()->{
+                if("custom".equals(key)){stringDialog(t("custom"),t("action"),"",custom->{recordAt(key,custom,isLive,at);d.dismiss();});}
+                else{recordAt(key,"",isLive,at);d.dismiss();}
+            },false);action.setTextSize(14);weight(row,action);
+        }for(int k=Math.min(i+3,actionKeys.length);k<i+3;k++)weight(row,new View(this));add(sheet,row);}
+        ScrollView wrapper=new ScrollView(this);wrapper.setFillViewport(false);wrapper.addView(sheet);d.setContentView(wrapper);
+        d.setOnDismissListener(x->{if(markSheet==d)markSheet=null;if(resume&&source!=null&&video==source&&videoReady)source.play();});d.show();
+        Window w=d.getWindow();if(w!=null){w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));w.setLayout(-1,-2);w.setGravity(Gravity.BOTTOM);w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);w.setDimAmount(.40f);w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);}
     }
-    private void tagAction(String key,String custom){
-        JSONArray players=roster(activeMatch);if(selectedPlayer==-1||selectedPlayer>=players.length()||(!liveMode&&!videoReady))return;
-        JSONObject e=new JSONObject();put(e,"id",uid());put(e,"player",selectedPlayer==-2?MatchEventPolicy.TEAM:obj(players,selectedPlayer).optString("id"));put(e,"action",key);put(e,"custom",custom);
-        put(e,"half",activeMatch.optInt("half",1));long pos=liveMode?-1:video.getCurrentPosition();put(e,"video",pos);
-        long kick=activeMatch.optLong("kick"+e.optInt("half"),-1);put(e,"time",MatchEventPolicy.matchTime(!liveMode,pos,kick,elapsed(activeMatch)));
-        arr(activeMatch,"events").put(e);save();refreshEvents();updateLastAction();toast(t("done"));
+    private void recordAt(String key,String custom,boolean atLive,long at){
+        JSONArray players=roster(activeMatch);String id=selectedPlayer>=0&&selectedPlayer<players.length()?obj(players,selectedPlayer).optString("id"):MatchEventPolicy.TEAM;
+        int half=activeMatch.optInt("half",1);JSONArray a=arr(activeMatch,"events");
+        for(int i=a.length()-1;i>=0;i--){JSONObject old=obj(a,i);boolean oldLive=old.optLong("video",-1)<0;long when=oldLive?old.optLong("time"):old.optLong("video");
+            if(oldLive==atLive&&old.optInt("half")==half&&id.equals(old.optString("player"))&&key.equals(old.optString("action"))&&custom.equals(old.optString("custom"))&&MatchEventPolicy.sameMoment(at,when)){toast(t("duplicate_action"));return;}
+        }
+        JSONObject e=new JSONObject();put(e,"id",uid());put(e,"player",id);put(e,"action",key);put(e,"custom",custom);put(e,"half",half);put(e,"video",atLive?-1:at);
+        put(e,"time",MatchEventPolicy.matchTime(!atLive,at,activeMatch.optLong("kick"+half,-1),at));a.put(e);save();updateLastAction();
     }
     private void updateLastAction(){
-        if(lastAction==null)return;JSONArray a=arr(activeMatch,"events");if(a.length()==0){lastAction.setText(t("empty_events"));return;}
-        JSONObject e=obj(a,a.length()-1);String player=playerLabel(roster(activeMatch),e.optString("player"));lastAction.setText(t("last_action")+" : "+player+" • "+eventName(e)+" • "+format(e.optLong("video",-1)>=0?e.optLong("video"):e.optLong("time")));
+        if(lastAction==null)return;JSONArray a=arr(activeMatch,"events");int count=a.length();
+        if(historyButton!=null)historyButton.setText(t("actions_short")+" ("+count+")");
+        if(summaryButton!=null){summaryButton.setText(t("summary")+"  ›");enabled(summaryButton,count>0);}
+        if(undoButton!=null)undoButton.setVisibility(count>0?View.VISIBLE:View.GONE);
+        if(count==0){lastAction.setText(t("mark_hint"));lastAction.setTextColor(MUTED);return;}
+        JSONObject e=obj(a,count-1);lastAction.setTextColor(GREEN);lastAction.setText("✓ "+eventName(e)+" · "+playerLabel(roster(activeMatch),e.optString("player"))+" · "+format(e.optLong("video",-1)>=0?e.optLong("video"):e.optLong("time")));
+    }
+    private void matchHistory(){
+        heading("events");eventList=column();add(body,eventList);refreshEvents();
+    }
+    private int readyCount(String id){
+        int n=0;JSONArray events=arr(activeMatch,"events");for(int i=0;i<events.length();i++){JSONObject e=obj(events,i);if(MatchEventPolicy.includes(id,e.optString("player"))&&eventVideo(e)>=0)n++;}return n;
     }
     private void matchSummary(){
-        add(body,label(t("summary_hint"),16,MUTED,false));JSONArray a=roster(activeMatch);
-        if(a.length()==0)add(body,btn("+ "+t("add_player"),()->goStep(0),false));
-        if(activeMatch.optString("video").isEmpty()){add(body,label(t("need_video"),16,TEXT,true));add(body,btn(t("import_video"),this::importVideo,true));}
-        if(arr(activeMatch,"events").length()==0){add(body,label(t("no_actions_hint"),16,TEXT,true));add(body,btn(t("analyse"),()->goStep(1),true));}
-        for(int i=-1;i<a.length();i++){
-            JSONObject player=i<0?null:obj(a,i);String id=i<0?MatchEventPolicy.ALL:player.optString("id");int total=0,ready=0;JSONArray events=arr(activeMatch,"events");
-            for(int j=0;j<events.length();j++){JSONObject e=obj(events,j);if(MatchEventPolicy.includes(id,e.optString("player"))){total++;if(eventVideo(e)>=0)ready++;}}
-            LinearLayout p=panel();add(p,label(i<0?t("all_actions"):playerLabel(player),19,TEXT,true));add(p,label(total+" "+t("events")+" • "+ready+" "+t("ready_clips"),14,MUTED,false));
-            if(ready>0&&!activeMatch.optString("video").isEmpty())add(p,btn(t("create_summary"),()->highlightDialog(id),true));add(body,p);
-        }
-        if(hasLiveEvents()&&!activeMatch.optString("video").isEmpty())add(body,btn(t("sync_live"),()->{liveMode=false;goStep(1);},false));
-        add(body,label(t("events"),18,TEXT,true));eventList=column();add(body,eventList);refreshEvents();
-        add(body,label(t("advanced_exports"),16,MUTED,true));LinearLayout exports=row();weight(exports,btn(t("export_csv"),()->exportData(false),false));weight(exports,btn(t("export_json"),()->exportData(true),false));add(body,exports);
+        heading("highlights");
+        if(activeMatch.optString("video").isEmpty()){add(body,label(t("need_video"),16,MUTED,false));add(body,btn(t("import_video"),this::importVideo,true));return;}
+        if(readyCount(MatchEventPolicy.ALL)==0){add(body,label(t("no_clips"),16,MUTED,false));if(hasLiveEvents())add(body,btn(t("sync_live"),()->{liveMode=false;goStep(1);},true));else add(body,btn(t("analyse"),()->goStep(1),true));return;}
+        add(body,label(t("choose_summary"),15,MUTED,false));
+        JSONArray players=roster(activeMatch);List<String> ids=new ArrayList<>(),names=new ArrayList<>();ids.add(MatchEventPolicy.ALL);names.add(t("all_actions")+" · "+readyCount(MatchEventPolicy.ALL));
+        for(int i=0;i<players.length();i++){JSONObject p=obj(players,i);String id=p.optString("id");int n=readyCount(id);if(n>0){ids.add(id);names.add(playerLabel(p)+" · "+n);}}
+        if(!ids.contains(summaryFilter))summaryFilter=MatchEventPolicy.ALL;
+        RadioGroup group=new RadioGroup(this);group.setOrientation(RadioGroup.VERTICAL);
+        for(int i=0;i<ids.size();i++){final String id=ids.get(i);RadioButton b=new RadioButton(this);b.setId(View.generateViewId());b.setText(names.get(i));b.setTextSize(17);b.setTextColor(TEXT);b.setPadding(dp(8),dp(11),dp(8),dp(11));b.setButtonTintList(ColorStateList.valueOf(GREEN));group.addView(b);if(id.equals(summaryFilter))b.setChecked(true);b.setOnClickListener(v->summaryFilter=id);}
+        LinearLayout p=panel();p.addView(group);add(body,p);
+        int before=prefs().getInt("pre",10),after=prefs().getInt("post",5);
+        TextView duration=label(t("before")+" : "+before+"  ·  "+t("after")+" : "+after,14,MUTED,false);
+        add(body,duration);add(body,btn(t("clip_duration"),this::clipSettings,false));
+        Button create=btn(t("create_video"),()->generate(summaryFilter,prefs().getInt("pre",10),prefs().getInt("post",5)),true);create.setTextSize(18);body.addView(create,new LinearLayout.LayoutParams(-1,dp(58)));
+    }
+    private void clipSettings(){
+        EditText pre=input(t("before"),2),post=input(t("after"),2);pre.setText(""+prefs().getInt("pre",10));post.setText(""+prefs().getInt("post",5));
+        LinearLayout l=column();l.setPadding(dp(20),0,dp(20),0);add(l,label(t("before"),14,MUTED,false));add(l,pre);add(l,label(t("after"),14,MUTED,false));add(l,post);
+        AlertDialog d=new AlertDialog.Builder(this).setTitle(t("clip_duration")).setView(l).setNegativeButton(t("cancel"),null).setPositiveButton(t("save"),null).create();
+        d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{try{int a=Integer.parseInt(pre.getText().toString()),b=Integer.parseInt(post.getText().toString());if(a<0||b<0||a+b==0||a>120||b>120)throw new IllegalArgumentException();prefs().edit().putInt("pre",a).putInt("post",b).apply();d.dismiss();show(4);}catch(Exception e){pre.setError(t("error"));}}));d.show();
     }
 
-    private void importVideo(){
-        String note=activeMatch.optString("video").isEmpty()?t("privacy_note")+"\n\n"+t("video_consent"):t("replace_warning");
-        new AlertDialog.Builder(this).setMessage(note).setNegativeButton(t("cancel"),null).setPositiveButton(t("import_video"),(d,w)->{
-            Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("video/*");i.addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,41);
-        }).show();
+    private void importVideo(){pickVideo(false);}
+    private void pickVideo(boolean fresh){
+        Runnable launch=()->{
+            Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("video/*");i.addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,fresh?42:41);
+        };
+        if(!fresh&&activeMatch!=null&&!activeMatch.optString("video").isEmpty()){
+            new AlertDialog.Builder(this).setMessage(t("replace_warning")).setNegativeButton(t("cancel"),null).setPositiveButton(t("import_video"),(d,w)->launch.run()).show();
+        }else if(!prefs().getBoolean("video_consent_seen",false)){
+            new AlertDialog.Builder(this).setMessage(t("privacy_note")+"\n\n"+t("video_consent")).setNegativeButton(t("cancel"),null).setPositiveButton(t("import_video"),(d,w)->{prefs().edit().putBoolean("video_consent_seen",true).apply();launch.run();}).show();
+        }else launch.run();
+    }
+    private String videoName(Uri uri){
+        try(Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
+            if(c!=null&&c.moveToFirst()){String n=c.getString(0);if(n!=null&&!n.trim().isEmpty()){int dot=n.lastIndexOf('.');return dot>0?n.substring(0,dot):n;}}
+        }catch(Exception ignored){}
+        return t("untitled_match");
+    }
+    private JSONObject quickMatch(Uri uri){
+        JSONArray teams=arr(data,"teams");JSONObject tm=null;for(int i=0;i<teams.length();i++){JSONObject candidate=obj(teams,i);if(candidate.optBoolean("quick_team")){tm=candidate;break;}}
+        if(tm==null){tm=new JSONObject();put(tm,"id",uid());put(tm,"name",t("my_team"));put(tm,"quick_team",true);put(tm,"players",new JSONArray());teams.put(tm);}
+        JSONObject m=new JSONObject();put(m,"id",uid());put(m,"team",tm.optString("id"));put(m,"title",videoName(uri));put(m,"opponent","");put(m,"date",new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date()));put(m,"half",1);put(m,"base",0);put(m,"running",0);put(m,"kick1",-1);put(m,"kick2",-1);put(m,"events",new JSONArray());arr(data,"matches").put(m);return m;
     }
     @Override protected void onActivityResult(int request,int result,Intent intent){
         super.onActivityResult(request,result,intent);
-        if(request==41&&result==RESULT_OK&&intent!=null&&intent.getData()!=null&&activeMatch!=null){
+        if((request==41||request==42)&&result==RESULT_OK&&intent!=null&&intent.getData()!=null){
             Uri uri=intent.getData();try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception e){toast(t("error"));return;}
             captureVideo();releaseVideo();
+            if(request==42){activeMatch=quickMatch(uri);selectedPlayer=-2;summaryFilter=MatchEventPolicy.ALL;}
+            if(activeMatch==null)return;
             String previous=activeMatch.optString("video");
             if(!previous.isEmpty()&&!previous.equals(uri.toString())){
                 JSONArray a=arr(activeMatch,"events");for(int j=0;j<a.length();j++)put(obj(a,j),"video",-1);
@@ -313,16 +416,8 @@ public class MainActivity extends Activity {
 
     private long eventVideo(JSONObject e){long p=e.optLong("video",-1);return p>=0?p:ClipPlanner.videoTime(e.optLong("time"),activeMatch.optLong("kick"+e.optInt("half",1),-1));}
     private String eventName(JSONObject e){return e.optString("action").equals("custom")?e.optString("custom"):t(e.optString("action"));}
-    private void refreshEvents(){if(eventList==null)return;eventList.removeAllViews();JSONArray a=arr(activeMatch,"events");JSONArray r=roster(activeMatch);if(a.length()==0)add(eventList,label(t("empty_events"),14,MUTED,false));for(int i=a.length()-1;i>=0;i--){final int idx=i;JSONObject e=obj(a,i);LinearLayout p=panel();add(p,label(playerLabel(r,e.optString("player"))+"  •  "+eventName(e),16,TEXT,true));add(p,label(t("half")+" "+e.optInt("half")+"  ·  "+format(e.optLong("time"))+(eventVideo(e)>=0?"  /  "+format(eventVideo(e)):""),13,MUTED,false));LinearLayout row=row();if(eventVideo(e)>=0)weight(row,btn(t("preview"),()->{long position=eventVideo(e);captureVideo();releaseVideo();put(activeMatch,"lastPos",position);save();liveMode=false;goStep(1);},false));weight(row,btn(t("edit"),()->editEvent(e),false));weight(row,btn(t("remove"),()->new AlertDialog.Builder(this).setMessage(t("confirm_delete")).setNegativeButton(t("cancel"),null).setPositiveButton(t("remove"),(d,w)->{a.remove(idx);save();if(matchStep==2)show(4);else{refreshEvents();updateLastAction();}}).show(),false));add(p,row);add(eventList,p);}}
+    private void refreshEvents(){if(eventList==null)return;eventList.removeAllViews();JSONArray a=arr(activeMatch,"events");JSONArray r=roster(activeMatch);if(a.length()==0)add(eventList,label(t("empty_events"),14,MUTED,false));for(int i=a.length()-1;i>=0;i--){final int idx=i;JSONObject e=obj(a,i);LinearLayout p=panel();add(p,label(playerLabel(r,e.optString("player"))+"  •  "+eventName(e),16,TEXT,true));add(p,label(t("half")+" "+e.optInt("half")+"  ·  "+format(e.optLong("time"))+(eventVideo(e)>=0?"  /  "+format(eventVideo(e)):""),13,MUTED,false));LinearLayout row=row();if(eventVideo(e)>=0)weight(row,btn(t("preview"),()->{long position=eventVideo(e);captureVideo();releaseVideo();put(activeMatch,"lastPos",position);save();liveMode=false;goStep(1);},false));weight(row,btn(t("edit"),()->editEvent(e),false));weight(row,btn(t("remove"),()->new AlertDialog.Builder(this).setMessage(t("confirm_delete")).setNegativeButton(t("cancel"),null).setPositiveButton(t("remove"),(d,w)->{a.remove(idx);save();refreshEvents();updateLastAction();}).show(),false));add(p,row);add(eventList,p);}}
     private void editEvent(JSONObject e){stringDialog(t("edit"),t("action"),eventName(e),s->{put(e,"action","custom");put(e,"custom",s);save();refreshEvents();updateLastAction();});}
-    private void highlightDialog(String playerId){
-        if(activeMatch.optString("video").isEmpty()){toast(t("need_video"));return;}
-        EditText pre=input(t("before"),2),post=input(t("after"),2);pre.setText(""+prefs().getInt("pre",10));post.setText(""+prefs().getInt("post",5));
-        LinearLayout l=column();l.setPadding(dp(20),0,dp(20),0);add(l,label(MatchEventPolicy.ALL.equals(playerId)?t("all_actions"):playerLabel(roster(activeMatch),playerId),18,TEXT,true));add(l,label(t("before"),14,MUTED,false));add(l,pre);add(l,label(t("after"),14,MUTED,false));add(l,post);
-        AlertDialog d=new AlertDialog.Builder(this).setTitle(t("highlights")).setView(l).setNegativeButton(t("cancel"),null).setPositiveButton(t("generate"),null).create();
-        d.setOnShowListener(x->d.getButton(-1).setOnClickListener(v->{try{int b=Integer.parseInt(pre.getText().toString()),c=Integer.parseInt(post.getText().toString());if(b<0||c<0||b+c==0||b>120||c>120)throw new IllegalArgumentException();prefs().edit().putInt("pre",b).putInt("post",c).apply();d.dismiss();generate(playerId,b,c);}catch(Exception e){pre.setError(t("error"));}}));d.show();
-    }
-
     private File output(String ext){File dir=new File(getFilesDir(),"exports");if(!dir.exists())dir.mkdirs();return new File(dir,"TACTYVO_"+System.currentTimeMillis()+"."+ext);}
     private void generate(String player,int before,int after){
         if(transformer!=null||activeMatch.optString("video").isEmpty())return;

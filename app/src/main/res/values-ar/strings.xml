@@ -109,4 +109,22 @@
 <string name="sync_saved">تمت مزامنة البداية.</string>
 <string name="action_saved">تم تسجيل الإجراء</string>
 <string name="all_actions">جميع الإجراءات</string>
+<string name="recent_matches">مبارياتي</string>
+<string name="import_match">استيراد مباراة</string>
+<string name="home_subtitle">اختر فيديو لإنشاء أبرز لقطات المباراة.</string>
+<string name="more">المزيد</string>
+<string name="rename_match">إعادة تسمية المباراة</string>
+<string name="mark_action">تسجيل حركة</string>
+<string name="action_at">حركة عند</string>
+<string name="actions_short">الحركات</string>
+<string name="my_team">فريقي</string>
+<string name="untitled_match">مباراة فيديو</string>
+<string name="undo">تراجع</string>
+<string name="duplicate_action">هذه الحركة مسجلة بالفعل في هذه اللحظة.</string>
+<string name="optional_name">الاسم (اختياري)</string>
+<string name="clip_duration">مدة المقاطع</string>
+<string name="create_video">إنشاء الفيديو</string>
+<string name="no_matches_yet">لا توجد مباريات بعد.</string>
+<string name="mark_hint">سجّل اللحظات المهمة أثناء التشغيل.</string>
+<string name="choose_summary">اختر الحركات المراد جمعها</string>
 </resources>

@@ -109,4 +109,22 @@
 <string name="sync_saved">킥오프 동기화 완료.</string>
 <string name="action_saved">동작 기록 완료</string>
 <string name="all_actions">모든 동작</string>
+<string name="recent_matches">내 경기</string>
+<string name="import_match">경기 가져오기</string>
+<string name="home_subtitle">영상을 선택해 경기 하이라이트를 만드세요.</string>
+<string name="more">더 보기</string>
+<string name="rename_match">경기 이름 변경</string>
+<string name="mark_action">동작 기록</string>
+<string name="action_at">동작 시간</string>
+<string name="actions_short">동작</string>
+<string name="my_team">내 팀</string>
+<string name="untitled_match">경기 영상</string>
+<string name="undo">실행 취소</string>
+<string name="duplicate_action">이 시점에 이미 이 동작이 기록되어 있습니다.</string>
+<string name="optional_name">이름(선택)</string>
+<string name="clip_duration">클립 길이</string>
+<string name="create_video">영상 만들기</string>
+<string name="no_matches_yet">아직 경기가 없습니다.</string>
+<string name="mark_hint">재생 중 중요한 순간을 기록하세요.</string>
+<string name="choose_summary">합칠 동작 선택</string>
 </resources>

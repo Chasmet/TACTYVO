@@ -109,4 +109,22 @@
 <string name="sync_saved">开球时间已同步。</string>
 <string name="action_saved">动作已记录</string>
 <string name="all_actions">所有动作</string>
+<string name="recent_matches">我的比赛</string>
+<string name="import_match">导入比赛</string>
+<string name="home_subtitle">选择视频制作比赛精彩集锦。</string>
+<string name="more">更多</string>
+<string name="rename_match">重命名比赛</string>
+<string name="mark_action">标记动作</string>
+<string name="action_at">动作时间</string>
+<string name="actions_short">动作</string>
+<string name="my_team">我的球队</string>
+<string name="untitled_match">比赛视频</string>
+<string name="undo">撤销</string>
+<string name="duplicate_action">此时间点已记录该动作。</string>
+<string name="optional_name">姓名（选填）</string>
+<string name="clip_duration">片段长度</string>
+<string name="create_video">制作视频</string>
+<string name="no_matches_yet">暂无比赛。</string>
+<string name="mark_hint">播放时标记重要时刻。</string>
+<string name="choose_summary">选择要合成的动作</string>
 </resources>

@@ -109,4 +109,22 @@
 <string name="sync_saved">Kickoff synced.</string>
 <string name="action_saved">Action recorded</string>
 <string name="all_actions">All actions</string>
+<string name="recent_matches">My matches</string>
+<string name="import_match">Import a match</string>
+<string name="home_subtitle">Choose a video to create match highlights.</string>
+<string name="more">More</string>
+<string name="rename_match">Rename match</string>
+<string name="mark_action">Mark an action</string>
+<string name="action_at">Action at</string>
+<string name="actions_short">Actions</string>
+<string name="my_team">My team</string>
+<string name="untitled_match">Video match</string>
+<string name="undo">Undo</string>
+<string name="duplicate_action">This action is already recorded at this time.</string>
+<string name="optional_name">Name (optional)</string>
+<string name="clip_duration">Clip length</string>
+<string name="create_video">Create video</string>
+<string name="no_matches_yet">No matches yet.</string>
+<string name="mark_hint">Mark important moments during playback.</string>
+<string name="choose_summary">Choose actions to combine</string>
 </resources>
